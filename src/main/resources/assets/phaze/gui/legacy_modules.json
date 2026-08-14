@@ -1,0 +1,714 @@
+[
+  {
+    "id": "animations",
+    "name": "Animations",
+    "description": "Adds smooth UI animations: chat message fade-in, tab list slide-in/out",
+    "category": "HUD",
+    "icon": "animations.png",
+    "visible": true
+  },
+  {
+    "id": "armor_hud",
+    "name": "Armor",
+    "description": "Shows armor and durability on HUD",
+    "category": "HUD",
+    "icon": "armor_hud.png",
+    "visible": true
+  },
+  {
+    "id": "armor_notifier",
+    "name": "Armor Notifier",
+    "description": "Plays a sound when any armor piece drops below a durability threshold",
+    "category": "UTILITIES",
+    "icon": "armor_notifier.png",
+    "visible": true
+  },
+  {
+    "id": "aspect_ratio",
+    "name": "Aspect Ratio",
+    "description": "Override the world projection's aspect ratio with a preset or manual factor",
+    "category": "OTHER",
+    "icon": "aspect_ratio.png",
+    "visible": true
+  },
+  {
+    "id": "auc_helper",
+    "name": "Auc Helper",
+    "description": "Sends /ah search <item in main hand> when the bind is pressed",
+    "category": "UTILITIES",
+    "icon": "auc_helper.png",
+    "visible": true
+  },
+  {
+    "id": "auto_eat",
+    "name": "Auto Eat",
+    "description": "Automatically eats food (or runs /feed) when hunger drops below the threshold",
+    "category": "UTILITIES",
+    "icon": "auto_eat.png",
+    "visible": true
+  },
+  {
+    "id": "auto_gg",
+    "name": "Auto GG",
+    "description": "Sends 'gg' or 'GG' in chat automatically after killing another player",
+    "category": "OTHER",
+    "icon": "auto_gg.png",
+    "visible": true
+  },
+  {
+    "id": "autonear",
+    "name": "Auto Near",
+    "description": "Automatically executes /near max command",
+    "category": "UTILITIES",
+    "icon": "autonear.png",
+    "visible": true
+  },
+  {
+    "id": "autopotion",
+    "name": "Auto Potion",
+    "description": "Automatically drinks potions when effects expire",
+    "category": "UTILITIES",
+    "icon": "autopotion.png",
+    "visible": true
+  },
+  {
+    "id": "autoreissue",
+    "name": "Auto Reissue",
+    "description": "Automatically reissues your auction items on FunTime",
+    "category": "UTILITIES",
+    "icon": "autoreissue.png",
+    "visible": true
+  },
+  {
+    "id": "auto_respawn",
+    "name": "Auto Respawn",
+    "description": "Automatically respawns and optionally runs a command after death",
+    "category": "UTILITIES",
+    "icon": "auto_respawn.png",
+    "visible": true
+  },
+  {
+    "id": "autoswap",
+    "name": "Auto Swap",
+    "description": "Swaps items on button press",
+    "category": "UTILITIES",
+    "icon": "autoswap.png",
+    "visible": true
+  },
+  {
+    "id": "auto_sprint",
+    "name": "AutoSprint",
+    "description": "Automatically sprints while holding forward",
+    "category": "UTILITIES",
+    "icon": "auto_sprint.png",
+    "visible": true
+  },
+  {
+    "id": "better_f3",
+    "name": "Better F3",
+    "description": "Compact custom F3 debug overlay with color-coded values and FPS bar",
+    "category": "OTHER",
+    "icon": "better_f3.png",
+    "visible": true
+  },
+  {
+    "id": "binds",
+    "name": "Binds",
+    "description": "N keybinds that send a chat message or slash command",
+    "category": "UTILITIES",
+    "icon": "binds.png",
+    "visible": true
+  },
+  {
+    "id": "block_overlay",
+    "name": "Block Overlay",
+    "description": "Recolor the vanilla block outline at your crosshair, optionally fill the faces",
+    "category": "OTHER",
+    "icon": "block_overlay.png",
+    "visible": true
+  },
+  {
+    "id": "changehand",
+    "name": "Change Hand",
+    "description": "Changes the visual properties of your hands - position, scale, and active side",
+    "category": "OTHER",
+    "icon": "hand.png",
+    "visible": true
+  },
+  {
+    "id": "chat_helper",
+    "name": "Chat Helper",
+    "description": "Tweaks for chat and screenshots: collapse repeated messages, copy F2 screenshots to clipboard",
+    "category": "OTHER",
+    "icon": "chat_helper.png",
+    "visible": true
+  },
+  {
+    "id": "color_correction",
+    "name": "Color Correction",
+    "description": "Color correction post-process effect",
+    "category": "OTHER",
+    "icon": "color_correction.png",
+    "visible": true
+  },
+  {
+    "id": "combo_counter_hud",
+    "name": "Combo Counter",
+    "description": "Counts combo hits until enemy hits back",
+    "category": "HUD",
+    "icon": "combo_counter_hud.png",
+    "visible": true
+  },
+  {
+    "id": "consumable",
+    "name": "Consumable",
+    "description": "Counts consumable items in your inventory and shows them as a draggable icon grid",
+    "category": "HUD",
+    "icon": "consumable.png",
+    "visible": true
+  },
+  {
+    "id": "cooldowns",
+    "name": "Cooldowns",
+    "description": "Shows the remaining cooldown time as a number above each hotbar slot",
+    "category": "HUD",
+    "icon": "cooldowns.png",
+    "visible": true
+  },
+  {
+    "id": "coordinates_hud",
+    "name": "Coordinates",
+    "description": "Shows position, chunk, biome, and direction",
+    "category": "HUD",
+    "icon": "coordinates_hud.png",
+    "visible": true
+  },
+  {
+    "id": "cps_hud",
+    "name": "CPS",
+    "description": "Shows current clicks per second on HUD",
+    "category": "HUD",
+    "icon": "cps_hud.png",
+    "visible": true
+  },
+  {
+    "id": "crosshair",
+    "name": "Crosshair",
+    "description": "Keep the vanilla crosshair visible in third-person (F5) view",
+    "category": "OTHER",
+    "icon": "crosshair.png",
+    "visible": true
+  },
+  {
+    "id": "custom_fog",
+    "name": "Custom Fog",
+    "description": "Custom fog with adjustable distance, density and color",
+    "category": "OTHER",
+    "icon": "custom_fog.png",
+    "visible": true
+  },
+  {
+    "id": "day_counter_hud",
+    "name": "Day Counter",
+    "description": "Shows current world day",
+    "category": "HUD",
+    "icon": "day_counter_hud.png",
+    "visible": true
+  },
+  {
+    "id": "death_coords",
+    "name": "Death Coords",
+    "description": "Records your coords on death so you can return for your dropped items",
+    "category": "OTHER",
+    "icon": "death_coords.png",
+    "visible": true
+  },
+  {
+    "id": "discord_rpc",
+    "name": "Discord RPC",
+    "description": "Discord Rich Presence: customisable Playing-on-server card with templated lines",
+    "category": "OTHER",
+    "icon": "discord_rpc.png",
+    "visible": true
+  },
+  {
+    "id": "elytrautility",
+    "name": "Elytra Swap",
+    "description": "Swap chestplate and elytra with a single keybind",
+    "category": "UTILITIES",
+    "icon": "elytrautility.png",
+    "visible": true
+  },
+  {
+    "id": "fake_fps",
+    "name": "Fake FPS",
+    "description": "Replaces the visible FPS counter with a randomised value drawn from your configured range",
+    "category": "OTHER",
+    "icon": "fake_fps.png",
+    "visible": true
+  },
+  {
+    "id": "fast_exp",
+    "name": "Fast Exp",
+    "description": "Removes the right-click delay when throwing experience bottles",
+    "category": "UTILITIES",
+    "icon": "fast_exp.png",
+    "visible": true
+  },
+  {
+    "id": "fast_swap",
+    "name": "Fast Swap",
+    "description": "autoswap.png",
+    "category": "UTILITIES",
+    "icon": "autoswap.png",
+    "visible": true
+  },
+  {
+    "id": "fps_hud",
+    "name": "FPS",
+    "description": "Shows current FPS on HUD",
+    "category": "HUD",
+    "icon": "fps_hud.png",
+    "visible": true
+  },
+  {
+    "id": "freelook",
+    "name": "Free Look",
+    "description": "Look around without moving your player",
+    "category": "UTILITIES",
+    "icon": "freelook.png",
+    "visible": true
+  },
+  {
+    "id": "ft_helper",
+    "name": "FT Helper",
+    "description": "FunTime ability detector and visualizer toggles",
+    "category": "UTILITIES",
+    "icon": "ft_helper.png",
+    "visible": true
+  },
+  {
+    "id": "full_bright",
+    "name": "Full Bright",
+    "description": "Forces maximum lightmap brightness so caves and night render at near-day levels",
+    "category": "OTHER",
+    "icon": "bright.png",
+    "visible": true
+  },
+  {
+    "id": "healing_helper",
+    "name": "Healing Helper",
+    "description": "Pulses healing potions, golden apples, and enchanted gapples in your inventory based on HP, saturation, and a re-eat timer",
+    "category": "UTILITIES",
+    "icon": "healing_helper.png",
+    "visible": true
+  },
+  {
+    "id": "health_indicator",
+    "name": "Health Indicator",
+    "description": "Shows the HP of the player you most recently hit (port of ZakoHealthIndicator)",
+    "category": "OTHER",
+    "icon": "health_indicator.png",
+    "visible": true
+  },
+  {
+    "id": "hit_range",
+    "name": "Hit Range",
+    "description": "Draws a configurable PvP-reach circle around entities (port of uku3lig/hitrange, MIT)",
+    "category": "OTHER",
+    "icon": "hit_range.png",
+    "visible": true
+  },
+  {
+    "id": "hitboxcustomizer",
+    "name": "Hitbox Customizer",
+    "description": "Customize entity hitbox color",
+    "category": "OTHER",
+    "icon": "hitboxcustomizer.png",
+    "visible": true
+  },
+  {
+    "id": "hitcolor",
+    "name": "HitColor",
+    "description": "Custom hit color for entities",
+    "category": "OTHER",
+    "icon": "hitcolor.png",
+    "visible": true
+  },
+  {
+    "id": "holyworld_helper",
+    "name": "HolyWorld Helper",
+    "description": "HolyWorld ability range visualizer",
+    "category": "UTILITIES",
+    "icon": "ft_helper.png",
+    "visible": true
+  },
+  {
+    "id": "hudoptimizer",
+    "name": "HUD Optimizer",
+    "description": "Batches all 2D HUD elements into a single FBO and refreshes at a throttled rate",
+    "category": "HUD",
+    "icon": "hudoptimizer.png",
+    "visible": true
+  },
+  {
+    "id": "inventory_hud",
+    "name": "Inventory",
+    "description": "Renders your 27 storage slots or last-seen ender chest on the HUD",
+    "category": "HUD",
+    "icon": "inventory_hud.png",
+    "visible": true
+  },
+  {
+    "id": "item_highlighter",
+    "name": "Item Highlighter",
+    "description": "Tints inventory slots holding signature items so they're visible at a glance",
+    "category": "UTILITIES",
+    "icon": "item_highlighter.png",
+    "visible": true
+  },
+  {
+    "id": "item_physics",
+    "name": "Item Physics",
+    "description": "Realistic item physics",
+    "category": "OTHER",
+    "icon": "item_physics.png",
+    "visible": true
+  },
+  {
+    "id": "item_pickup_logger",
+    "name": "Item Pickup Logger",
+    "description": "Logs every picked-up item to the chat",
+    "category": "UTILITIES",
+    "icon": "item_pickup_logger.png",
+    "visible": true
+  },
+  {
+    "id": "item_scroller",
+    "name": "Item Scroller",
+    "description": "Hold Shift + drag the mouse over slots to shift-click them all without extra clicks",
+    "category": "UTILITIES",
+    "icon": "item_scroller.png",
+    "visible": true
+  },
+  {
+    "id": "keystrokes_hud",
+    "name": "Keystrokes",
+    "description": "Shows movement and mouse buttons on HUD",
+    "category": "HUD",
+    "icon": "keystrokes_hud.png",
+    "visible": true
+  },
+  {
+    "id": "lockslot",
+    "name": "Lock Slot",
+    "description": "Prevent dropping items from chosen hotbar/offhand slots",
+    "category": "UTILITIES",
+    "icon": "lockslot.png",
+    "visible": true
+  },
+  {
+    "id": "mace_indicator",
+    "name": "Mace Indicator",
+    "description": "Tints maces in your inventory red/yellow/green based on attack cooldown progress",
+    "category": "UTILITIES",
+    "icon": "mace_indicator.png",
+    "visible": true
+  },
+  {
+    "id": "memory_hud",
+    "name": "Memory HUD",
+    "description": "Shows RAM usage in HUD",
+    "category": "HUD",
+    "icon": "memory_hud.png",
+    "visible": true
+  },
+  {
+    "id": "mention_highlight",
+    "name": "Mention Highlight",
+    "description": "Highlights mentions of your name in chat and plays a ping sound",
+    "category": "UTILITIES",
+    "icon": "mention_highlight.png",
+    "visible": true
+  },
+  {
+    "id": "motion_blur",
+    "name": "Motion Blur",
+    "description": "Motion blur effect",
+    "category": "OTHER",
+    "icon": "motion_blur.png",
+    "visible": true
+  },
+  {
+    "id": "movement_speed_hud",
+    "name": "Movement Speed",
+    "description": "Shows current movement speed",
+    "category": "HUD",
+    "icon": "movement_speed.png",
+    "visible": true
+  },
+  {
+    "id": "nametag_hud",
+    "name": "Nametag",
+    "description": "Nametag options HUD",
+    "category": "HUD",
+    "icon": "nametag_hud.png",
+    "visible": true
+  },
+  {
+    "id": "nick_hider",
+    "name": "Nick Hider",
+    "description": "Replaces your own username in chat with a custom string",
+    "category": "UTILITIES",
+    "icon": "nick_hider.png",
+    "visible": true
+  },
+  {
+    "id": "no_fluid",
+    "name": "No Fluid",
+    "description": "Removes the fog and screen overlay applied while the camera is submerged in water or lava",
+    "category": "UTILITIES",
+    "icon": "no_fluid.png",
+    "visible": true
+  },
+  {
+    "id": "pickaxe_notifier",
+    "name": "Pickaxe Notifier",
+    "description": "Warns when the held pickaxe is low on durability and can auto-swap to a safe hotbar slot",
+    "category": "UTILITIES",
+    "icon": "pickaxe_notifier.png",
+    "visible": true
+  },
+  {
+    "id": "ping_hud",
+    "name": "Ping",
+    "description": "Shows server ping on HUD",
+    "category": "HUD",
+    "icon": "ping_hud.png",
+    "visible": true
+  },
+  {
+    "id": "player_model_hud",
+    "name": "Player Model",
+    "description": "Renders a 3D mini-version of your skin in the corner",
+    "category": "HUD",
+    "icon": "player_model_hud.png",
+    "visible": true
+  },
+  {
+    "id": "potion_hud",
+    "name": "Potions",
+    "description": "Shows active potion effects on HUD with optional buff/debuff color coding",
+    "category": "HUD",
+    "icon": "potion_hud.png",
+    "visible": true
+  },
+  {
+    "id": "predictions",
+    "name": "Predictions",
+    "description": "Projects the predicted impact path of throwables in your hands and your own projectiles in flight",
+    "category": "UTILITIES",
+    "icon": "predictions.png",
+    "visible": true
+  },
+  {
+    "id": "reach_hud",
+    "name": "Reach HUD",
+    "description": "Shows hit distance on HUD",
+    "category": "HUD",
+    "icon": "reach_hud.png",
+    "visible": true
+  },
+  {
+    "id": "no_render",
+    "name": "Render Tweaks",
+    "description": "Render-pipeline tweaks: hide glowing, fire, particles, scoreboard, boss bar and rain",
+    "category": "OTHER",
+    "icon": "no_render.png",
+    "visible": true
+  },
+  {
+    "id": "saturation",
+    "name": "Saturation",
+    "description": "Shows saturation bar above hunger bar",
+    "category": "HUD",
+    "icon": "saturation.png",
+    "visible": true
+  },
+  {
+    "id": "scoreboard_hud",
+    "name": "Scoreboard",
+    "description": "Modify vanilla scoreboard with blur, custom colors, position, and scale",
+    "category": "HUD",
+    "icon": "scoreboard_hud.png",
+    "visible": true
+  },
+  {
+    "id": "server_address_hud",
+    "name": "Server Address",
+    "description": "Shows server IP address in HUD",
+    "category": "HUD",
+    "icon": "server_address_hud.png",
+    "visible": true
+  },
+  {
+    "id": "session_time_hud",
+    "name": "Session Time",
+    "description": "Shows current session duration",
+    "category": "HUD",
+    "icon": "session_time.png",
+    "visible": true
+  },
+  {
+    "id": "shifttap",
+    "name": "Shift Tap",
+    "description": "Automatically taps shift for short duration",
+    "category": "UTILITIES",
+    "icon": "shifttap.png",
+    "visible": true
+  },
+  {
+    "id": "shulker_preview",
+    "name": "Shulker Preview",
+    "description": "Shows shulker box contents in a tooltip while hovering it in any inventory",
+    "category": "UTILITIES",
+    "icon": "shulker_preview.png",
+    "visible": true
+  },
+  {
+    "id": "sky_customizer",
+    "name": "Sky Customizer",
+    "description": "Custom sky tint with day/night gradient and sunset boost",
+    "category": "OTHER",
+    "icon": "sky_customizer.png",
+    "visible": true
+  },
+  {
+    "id": "smooth_camera",
+    "name": "Smooth Camera",
+    "description": "Cinematic-style camera smoothing for mouse movement",
+    "category": "OTHER",
+    "icon": "smooth_camera.png",
+    "visible": true
+  },
+  {
+    "id": "sprint_hud",
+    "name": "Sprint HUD",
+    "description": "Shows current sprint, sneak, and flying state",
+    "category": "HUD",
+    "icon": "sprint_hud.png",
+    "visible": true
+  },
+  {
+    "id": "streamer_mode",
+    "name": "Streamer Mode",
+    "description": "Hides sensitive info while streaming: coordinates and passwords",
+    "category": "OTHER",
+    "icon": "streamer_mode.png",
+    "visible": true
+  },
+  {
+    "id": "tab_hud",
+    "name": "Tab",
+    "description": "Tab overlay settings HUD",
+    "category": "HUD",
+    "icon": "tab_hud.png",
+    "visible": true
+  },
+  {
+    "id": "mouseclicker",
+    "name": "Tape Mouse",
+    "description": "Periodically attacks or uses item based on selected hand",
+    "category": "UTILITIES",
+    "icon": "mouseclicker.png",
+    "visible": true
+  },
+  {
+    "id": "themes",
+    "name": "Themes",
+    "description": "Custom themes for GUI",
+    "category": "OTHER",
+    "icon": "themes.png",
+    "visible": false
+  },
+  {
+    "id": "time_hud",
+    "name": "Time",
+    "description": "Shows real local time, optionally with seconds and the in-game day phase",
+    "category": "HUD",
+    "icon": "time_hud.png",
+    "visible": true
+  },
+  {
+    "id": "time_changer",
+    "name": "Time Changer",
+    "description": "Change the time of day in the world (client-side, works on any server)",
+    "category": "OTHER",
+    "icon": "time_changer.png",
+    "visible": true
+  },
+  {
+    "id": "totem_tracker",
+    "name": "Totem Tracker",
+    "description": "Tracks who pops totems near you - prints to chat and adds \\",
+    "category": "UTILITIES",
+    "icon": "totem_tracker.png",
+    "visible": true
+  },
+  {
+    "id": "tps_hud",
+    "name": "TPS",
+    "description": "Estimates server TPS based on world-time advancement",
+    "category": "HUD",
+    "icon": "tps_hud.png",
+    "visible": true
+  },
+  {
+    "id": "translator",
+    "name": "Translator",
+    "description": "Auto-translate incoming chat messages and post the translation as a new row below the original",
+    "category": "OTHER",
+    "icon": "translator.png",
+    "visible": true
+  },
+  {
+    "id": "trap_timer",
+    "name": "Trap Timer",
+    "description": "trap_timer.png",
+    "category": "UTILITIES",
+    "icon": "trap_timer.png",
+    "visible": true
+  },
+  {
+    "id": "waila_hud",
+    "name": "Waila",
+    "description": "Shows block/entity info when targeting",
+    "category": "HUD",
+    "icon": "waila.png",
+    "visible": true
+  },
+  {
+    "id": "weather_changer",
+    "name": "Weather Changer",
+    "description": "Change the weather in the world (client-side, works on any server)",
+    "category": "OTHER",
+    "icon": "weather_changer.png",
+    "visible": true
+  },
+  {
+    "id": "chunk_animator",
+    "name": "World Animator",
+    "description": "Animates loaded chunks sliding smoothly into place from below or from a chosen direction",
+    "category": "OTHER",
+    "icon": "chunk_animator.png",
+    "visible": true
+  },
+  {
+    "id": "zoom",
+    "name": "Zoom",
+    "description": "Zoom functionality",
+    "category": "OTHER",
+    "icon": "zoom.png",
+    "visible": true
+  }
+]

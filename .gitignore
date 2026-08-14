@@ -1,0 +1,28 @@
+# Local Gradle state and build output
+.gradle/
+build/
+out/
+*.class
+*.jar
+
+# Local game instance, profiles and generated configuration
+run/
+logs/
+config/
+
+# Local tooling state
+.codex_tmp/
+.idea/
+*.iml
+.vscode/
+
+# Private keys, credentials and environment overrides
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+secrets/
+credentials/

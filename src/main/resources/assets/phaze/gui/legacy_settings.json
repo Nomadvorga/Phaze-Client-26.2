@@ -1,0 +1,1367 @@
+{
+  "modules": {
+    "themes": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Theme": "Lunar Blue",
+        "Blur Radius": 16.0,
+        "Language": "English",
+        "Hud Text Color": -1
+      }
+    },
+    "time_changer": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Time": 12000.0
+      }
+    },
+    "weather_changer": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Weather Type": "Clear",
+        "Rain Density": 100.0,
+        "Thunder Strength": 100.0,
+        "Snow Density": 100.0
+      }
+    },
+    "auto_sprint": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Show in sprint hud": true
+      }
+    },
+    "fps_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 22.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 0.043564357,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Reverse Order": false
+      }
+    },
+    "cps_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 22.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 0.043564357,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Show CPS Text": true,
+        "Right Click CPS": false,
+        "Reverse Order": false
+      }
+    },
+    "reach_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 22.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 0.043564357,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Reverse Order": false
+      }
+    },
+    "armor_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 60.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 0.11881188,
+      "hud_scale": 1.0,
+      "settings": {
+        "Text Shadow": true,
+        "Background": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 30.0,
+        "Background Blur Radius": 0.0,
+        "Durability Mode": "Units",
+        "Color By Durability": false
+      }
+    },
+    "sprint_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 96.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 0.19009902,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0
+      }
+    },
+    "coordinates_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 124.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 0.24554455,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Display Items": "Show X,Show Y,Show Z,Show Chunk,Show Biome,Show Direction,Show Axis Signs"
+      }
+    },
+    "ping_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 190.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 0.37623763,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Dynamic Ping Color": true,
+        "Reverse Order": false
+      }
+    },
+    "keystrokes_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 218.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 0.43168318,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0
+      }
+    },
+    "potion_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 286.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 0.56633663,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Color By Type": true,
+        "Flash On Expiry": true
+      }
+    },
+    "day_counter_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 338.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 0.66930693,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Reverse Order": false
+      }
+    },
+    "tab_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 374.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 0.7405941,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Show Brackets": false,
+        "Highlight Own Name": true,
+        "Show Self On Top": false,
+        "Display Ping Number": true,
+        "Ping Number Shadow": true,
+        "Dynamic Ping Color": true
+      }
+    },
+    "nametag_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 408.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 0.8079208,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Nametag Text Shadow": true,
+        "Third Person Nametag": true,
+        "Toggle Message": true,
+        "Hide in F1": false,
+        "Replace Own Name Color": true
+      }
+    },
+    "time_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 442.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 0.87524754,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "24 Hour Format": false,
+        "Show AM/PM": true,
+        "Show Seconds": false,
+        "Show Day Phase": false,
+        "Color Phase": true
+      }
+    },
+    "session_time_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 476.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 0.94257426,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Display Option": "12:34:56"
+      }
+    },
+    "memory_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 100.0,
+      "hud_y": 50.0,
+      "hud_x_ratio": 0.104166664,
+      "hud_y_ratio": 0.0990099,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Display Mode": "Percentage",
+        "Color Based On Usage": true,
+        "Reverse Order": false
+      }
+    },
+    "combo_counter_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 100.0,
+      "hud_y": 50.0,
+      "hud_x_ratio": 0.104166664,
+      "hud_y_ratio": 0.0990099,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Reverse Order": false
+      }
+    },
+    "cooldowns": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Text Shadow": true,
+        "Show Decimals": true,
+        "Color By Cooldown": false
+      }
+    },
+    "server_address_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 100.0,
+      "hud_y": 50.0,
+      "hud_x_ratio": 0.104166664,
+      "hud_y_ratio": 0.0990099,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Display Server Icon": true
+      }
+    },
+    "movement_speed_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 510.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 1.0,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Only Use Ground Speed": false,
+        "Round To": "2 Decimals",
+        "Reverse Order": false
+      }
+    },
+    "waila_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 544.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 1.0,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Info Items": "Show Icon,Show Correct Tool,Show Coordinates,Show Break Time,Always Show,Show Entities"
+      }
+    },
+    "saturation": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Style": "Yellow Bar"
+      }
+    },
+    "hitcolor": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Show Damage In Armor": true,
+        "Custom Hit Color": true,
+        "Hit Color": -65536
+      }
+    },
+    "fake_fps": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Min FPS": 120.0,
+        "Max FPS": 240.0
+      }
+    },
+    "smooth_camera": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Smoothness": 0.5
+      }
+    },
+    "better_f3": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Sections": "FPS,Coordinates,Facing,Biome,Light,Dimension,Server,Memory",
+        "Color Coding": true,
+        "Compact Mode": false,
+        "Text Shadow": true
+      }
+    },
+    "inventory_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 22.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 0.043564357,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Item Counts": true
+      }
+    },
+    "player_model_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 22.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 0.043564357,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Mode": "Follow Mouse",
+        "Model Size": 30.0,
+        "Rotation Speed": 60.0
+      }
+    },
+    "tps_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 22.0,
+      "hud_y": 22.0,
+      "hud_x_ratio": 0.022916667,
+      "hud_y_ratio": 0.043564357,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Color By TPS": true
+      }
+    },
+    "block_overlay": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Outline Color": -16777216,
+        "Style": "Outline",
+        "Fill Color": 1090519039
+      }
+    },
+    "crosshair": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Show In Third Person": true
+      }
+    },
+    "death_coords": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Output Mode": "Chat",
+        "Format": "Long",
+        "Prefix": "[Death]",
+        "Color Message": true,
+        "Play Sound": false
+      }
+    },
+    "discord_rpc": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Details": "Playing%%on%%{server}",
+        "State": "In%%{dimension}%%as%%{player}",
+        "Show Server Name": true,
+        "Hide In Menus": false,
+        "Elapsed Time": "Session"
+      }
+    },
+    "zoom": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Keybind": -1,
+        "Hold": false,
+        "Cinematic Camera": false,
+        "Default Zoom": 4.0,
+        "Resume Zoom": false,
+        "Zoom In Duration": 1.5,
+        "Zoom In Interpolation": "Default",
+        "Zoom Out Duration": 1.0,
+        "Zoom Out Interpolation": "Default",
+        "Scroll Multiplier": 2.0,
+        "Scroll Sensitivity": 1.0,
+        "Show Current Zoom": false,
+        "Enable Limits": true,
+        "Max Zoom": 100.0
+      }
+    },
+    "autoswap": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Keybind": -1,
+        "Swap Type": "Sphere -\u003e Totem"
+      }
+    },
+    "fast_swap": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Chorus Key": -1,
+        "Enderpearl Key": -1,
+        "Healing Potion Key": -1,
+        "Trapka Key": -1,
+        "Disorientation Key": -1,
+        "Plate Key": -1,
+        "Revealing Dust Key": -1,
+        "Ball Lightning Key": -1,
+        "Slime Lump Key": -1,
+        "Turtle Grip Key": -1,
+        "Spider Fate Key": -1,
+        "Stun Key": -1,
+        "Magnetic Sphere Key": -1,
+        "Explosive Trapka Key": -1,
+        "Explosive Thing Key": -1,
+        "Star Stun Key": -1,
+        "Snow Lump Key": -1
+      }
+    },
+    "shifttap": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Sneak Duration": 50.0
+      }
+    },
+    "autonear": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Delay": 60.0
+      }
+    },
+    "autoreissue": {
+      "enabled": true,
+      "key": 0,
+      "settings": {
+        "Interval": 60.0
+      }
+    },
+    "hudoptimizer": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Refresh Rate": 30.0,
+        "Blur Background FPS": 120.0
+      }
+    },
+    "freelook": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Keybind": -1,
+        "Hold": false
+      }
+    },
+    "autopotion": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Invisibility": true,
+        "Speed": true
+      }
+    },
+    "hitboxcustomizer": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Hitbox Color": -1,
+        "Fill": false,
+        "Opacity": 0.3,
+        "Show Eye Line": true,
+        "Change Color When Looking on Entity": false,
+        "Outline Thickness": 1.0,
+        "Reach Color": -53200
+      }
+    },
+    "lockslot": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Locked Slots": ""
+      }
+    },
+    "mouseclicker": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Click Delay": 10.0,
+        "Hand": "Left"
+      }
+    },
+    "elytrautility": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Keybind": 82
+      }
+    },
+    "motion_blur": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Strength": -0.8,
+        "Refresh Rate Scaling": true,
+        "Quality": 2.0,
+        "Hand Depth Threshold": 0.56
+      }
+    },
+    "health_indicator": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 320.0,
+      "hud_y": 200.0,
+      "hud_x_ratio": 0.33333334,
+      "hud_y_ratio": 0.3960396,
+      "hud_scale": 1.5,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Target Delay": 10.0,
+        "Color By HP": true,
+        "HP Prefix": false
+      }
+    },
+    "translator": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Target Language": "Russian",
+        "Translation Options": "Auto-Detect Source,Show Direction,Show Original On Hover,Skip Nicknames,Skip Same Language,Expand Slang",
+        "Source Language": "English",
+        "Min Length": 3.0,
+        "Provider": "Google",
+        "Apify Token": "apify_api_AWCI0hEcYpdGYUL3TJQSNj9sj6hvW50Nqgkm",
+        "Apify Actor": "web.harvester~google-translator"
+      }
+    },
+    "no_fluid": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Mode": "Both"
+      }
+    },
+    "totem_tracker": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Radius": 32.0,
+        "Chat Notify": true,
+        "Nametag Suffix": true,
+        "Reset Cooldown": 0.0
+      }
+    },
+    "consumable": {
+      "enabled": true,
+      "key": 0,
+      "hud_x": 529.0,
+      "hud_y": 373.0,
+      "hud_x_ratio": 0.55104166,
+      "hud_y_ratio": 0.73861384,
+      "hud_scale": 8.0,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Velvet Plum",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Item Types": "Golden Apple,Enchanted Golden Apple,Totem,Ender Pearl",
+        "Layout": "Line",
+        "Show Count": true
+      }
+    },
+    "item_physics": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Rotation Speed": 1.0
+      }
+    },
+    "color_correction": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Brightness": 0.0,
+        "Contrast": 1.0,
+        "Saturation": 1.0,
+        "Hue": 0.0,
+        "Gamma": 1.0,
+        "Temperature": 0.0,
+        "Vibrance": 0.0,
+        "Blocks": {
+          "state": false,
+          "Red": 1.0,
+          "Green": 1.0,
+          "Blue": 1.0,
+          "Brightness": 0.0,
+          "Saturation": 1.0
+        },
+        "Fluids": {
+          "state": false,
+          "Red": 1.0,
+          "Green": 1.0,
+          "Blue": 1.0,
+          "Brightness": 0.0,
+          "Saturation": 1.0
+        },
+        "Sky": {
+          "state": false,
+          "Red": 1.0,
+          "Green": 1.0,
+          "Blue": 1.0,
+          "Alpha": 1.0,
+          "Brightness": 0.0,
+          "Saturation": 1.0
+        },
+        "Clouds": {
+          "state": false,
+          "Red": 1.0,
+          "Green": 1.0,
+          "Blue": 1.0,
+          "Alpha": 1.0,
+          "Brightness": 0.0,
+          "Saturation": 1.0
+        },
+        "Players": {
+          "state": false,
+          "Red": 1.0,
+          "Green": 1.0,
+          "Blue": 1.0,
+          "Brightness": 0.0,
+          "Saturation": 1.0
+        },
+        "Entities": {
+          "state": false,
+          "Red": 1.0,
+          "Green": 1.0,
+          "Blue": 1.0,
+          "Brightness": 0.0,
+          "Saturation": 1.0
+        }
+      }
+    },
+    "fast_exp": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Delay": 50.0
+      }
+    },
+    "item_pickup_logger": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Only Rare": false
+      }
+    },
+    "auto_eat": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Use /feed Command": false,
+        "Hunger Threshold": 17.0
+      }
+    },
+    "armor_notifier": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Threshold (%)": 5.0,
+        "Show in Chat": false,
+        "Repeat": false,
+        "Number of Repetitions": 3.0,
+        "Repeat Delay": 5.0
+      }
+    },
+    "chat_helper": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Collapse Repeats": true,
+        "Screencopy": true,
+        "Longer Chat History": false,
+        "History Limit": 1000.0,
+        "Anti Caps": false
+      }
+    },
+    "ft_helper": {
+      "enabled": true,
+      "key": 0,
+      "settings": {
+        "Enabled Abilities": "Trapka,Dragon Trap,Disorientation,Revealing Dust,Fire Vortex,Plate,Divine Aura,Freeze Snowball",
+        "Circle Thickness": 0.2,
+        "Circle Glow": true,
+        "Glow Strength": 1.5,
+        "Theme Color": true,
+        "Color Preset": "Lunar Blue",
+        "Trapka Name": "трапка",
+        "Dragon Trap Name": "драконья%%трапка",
+        "Disorientation Name": "дезориентация",
+        "Revealing Dust Name": "явная%%пыль",
+        "Fire Vortex Name": "огненный%%смерч",
+        "Plate Name": "пласт",
+        "Divine Aura Name": "божья%%аура",
+        "Freeze Snowball Name": "снежок%%заморозки"
+      }
+    },
+    "holyworld_helper": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Enabled Abilities": "Trap,Jake\u0027s Lamp,Stun,Explosive Trap",
+        "Fill Opacity": 18.0,
+        "Theme Color": true,
+        "Color Preset": "Lunar Blue",
+        "Trap Name": "трапка",
+        "Jake\u0027s Lamp Name": "светильник%%джейка",
+        "Stun Name": "стан",
+        "Explosive Trap Name": "взрывная%%трапка"
+      }
+    },
+    "trap_timer": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 0.0,
+      "hud_y": 0.0,
+      "hud_x_ratio": 0.0,
+      "hud_y_ratio": 0.0,
+      "hud_scale": 1.0,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Trap Type": "Normal",
+        "Trap Name": "трапка"
+      }
+    },
+    "pickaxe_notifier": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Durability Threshold": 50.0,
+        "Auto Switch": false,
+        "Play Sound": true,
+        "Swap Slot": 2.0
+      }
+    },
+    "item_highlighter": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Opacity": 40.0,
+        "Totem of Undying": {
+          "active": true,
+          "enabled": true,
+          "highlightColor": 16763904,
+          "itemId": "minecraft:totem_of_undying",
+          "displayName": "minecraft:totem_of_undying",
+          "matchName": ""
+        },
+        "Experience Bottle": {
+          "active": true,
+          "enabled": true,
+          "highlightColor": 6750156,
+          "itemId": "minecraft:experience_bottle",
+          "displayName": "minecraft:experience_bottle",
+          "matchName": ""
+        },
+        "Golden Apple": {
+          "active": true,
+          "enabled": true,
+          "highlightColor": 16766720,
+          "itemId": "minecraft:golden_apple",
+          "displayName": "minecraft:golden_apple",
+          "matchName": ""
+        },
+        "Enchanted Golden Apple": {
+          "active": true,
+          "enabled": true,
+          "highlightColor": 16737996,
+          "itemId": "minecraft:enchanted_golden_apple",
+          "displayName": "minecraft:enchanted_golden_apple",
+          "matchName": ""
+        },
+        "Chorus Fruit": {
+          "active": true,
+          "enabled": true,
+          "highlightColor": 9699539,
+          "itemId": "minecraft:chorus_fruit",
+          "displayName": "minecraft:chorus_fruit",
+          "matchName": ""
+        },
+        "Ender Pearl": {
+          "active": true,
+          "enabled": true,
+          "highlightColor": 6737049,
+          "itemId": "minecraft:ender_pearl",
+          "displayName": "minecraft:ender_pearl",
+          "matchName": ""
+        },
+        "Disorientation": {
+          "active": true,
+          "enabled": true,
+          "highlightColor": 65280,
+          "itemId": "minecraft:ender_eye",
+          "displayName": "minecraft:ender_eye",
+          "matchName": "дезориентация"
+        },
+        "Revealing Dust": {
+          "active": true,
+          "enabled": true,
+          "highlightColor": 16777215,
+          "itemId": "minecraft:sugar",
+          "displayName": "minecraft:sugar",
+          "matchName": "явная пыль"
+        },
+        "Trapka": {
+          "active": true,
+          "enabled": true,
+          "highlightColor": 12759692,
+          "itemId": "minecraft:netherite_scrap",
+          "displayName": "minecraft:netherite_scrap",
+          "matchName": "трапка"
+        },
+        "Plate": {
+          "active": true,
+          "enabled": true,
+          "highlightColor": 8421504,
+          "itemId": "minecraft:dried_kelp",
+          "displayName": "minecraft:dried_kelp",
+          "matchName": "пласт"
+        },
+        "Freeze Snowball": {
+          "active": true,
+          "enabled": true,
+          "highlightColor": 11393253,
+          "itemId": "minecraft:snowball",
+          "displayName": "minecraft:snowball",
+          "matchName": "снежок заморозки"
+        },
+        "Trapka 2": {
+          "active": true,
+          "enabled": true,
+          "highlightColor": 16747610,
+          "itemId": "minecraft:popped_chorus_fruit",
+          "displayName": "minecraft:popped_chorus_fruit",
+          "matchName": "трапка 2|прожаренный плод хоруса"
+        },
+        "Stun": {
+          "active": true,
+          "enabled": true,
+          "highlightColor": 8104191,
+          "itemId": "minecraft:nether_star",
+          "displayName": "minecraft:nether_star",
+          "matchName": "стан|звезда визера"
+        },
+        "Jack O\u0027Lantern": {
+          "active": true,
+          "enabled": true,
+          "highlightColor": 16757018,
+          "itemId": "minecraft:jack_o_lantern",
+          "displayName": "minecraft:jack_o_lantern",
+          "matchName": "светильник джека|jack o\u0027lantern"
+        },
+        "Explosive Trapka": {
+          "active": true,
+          "enabled": true,
+          "highlightColor": 6480327,
+          "itemId": "minecraft:prismarine_shard",
+          "displayName": "minecraft:prismarine_shard",
+          "matchName": "взрывная трапка|осколок призмарина"
+        },
+        "Custom Item 1": false,
+        "Custom Item 2": false,
+        "Custom Item 3": false,
+        "Custom Item 4": false,
+        "Custom Item 5": false,
+        "Custom Item 6": false,
+        "Custom Item 7": false,
+        "Custom Item 8": false
+      }
+    },
+    "predictions": {
+      "enabled": true,
+      "key": 0,
+      "settings": {
+        "Predict Held": true,
+        "Line Width": 2.0,
+        "Smooth Fade": true,
+        "Fade Distance": 2.0,
+        "Show Marker": true,
+        "Marker Style": "Sphere",
+        "Marker Size": 0.35,
+        "Sphere Opacity": 100.0,
+        "Sphere Y Offset": -0.1,
+        "Circle Thickness": 0.02,
+        "Glow": true,
+        "Glow Strength": 1.5,
+        "Glow Pulsate": false,
+        "Pulsate Speed": 1.0,
+        "Theme Color": true,
+        "Color Preset": "Lunar Blue",
+        "Entity Hit Color": true,
+        "Entity Theme Color": false,
+        "Entity Color Preset": "Default"
+      }
+    },
+    "nick_hider": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Replacement": "Phaze"
+      }
+    },
+    "streamer_mode": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Hide Coordinates": true,
+        "Hide Passwords": true
+      }
+    },
+    "healing_helper": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Healing Potion HP": 14.0,
+        "Enchanted Gapple Cooldown": 60.0,
+        "Gapple Saturation": 6.0
+      }
+    },
+    "shulker_preview": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Always Show": false,
+        "Show Bind": -1,
+        "Color By Shulker": true
+      }
+    },
+    "animations": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Tab Slide": true,
+        "Tab Animation": "Slide",
+        "Tab Fade": true,
+        "Tab Animation Speed": 5.0,
+        "Tab Open Interpolation": "Default",
+        "Tab Close Interpolation": "Default",
+        "Chat Fade": true,
+        "Message Animation": true,
+        "Message Animation Type": "Up",
+        "Message Animation Speed": 5.0,
+        "Left Slide Interpolation": "Default",
+        "Smooth Input Field": true,
+        "Hotbar Slide": true,
+        "Hotbar Rollover": true,
+        "Hotbar Slide Speed": 5.0,
+        "Smooth F5": true,
+        "F5 Animation Speed": 5.0,
+        "F5 Interpolation": "Default",
+        "Dynamic Cursor": true,
+        "Comfortable Text Selection": true,
+        "List Smooth Scroll": true,
+        "List Scroll Speed": 5.0,
+        "List Lines Per Scroll": 1.0
+      }
+    },
+    "full_bright": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Brightness": 1.0
+      }
+    },
+    "aspect_ratio": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Use Preset": false,
+        "Aspect Preset": "16:9",
+        "Aspect Factor": 1.0
+      }
+    },
+    "auto_gg": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Message": "GG",
+        "Delay (ms)": 500.0
+      }
+    },
+    "item_scroller": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Delay (ms)": 20.0
+      }
+    },
+    "no_render": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Glowing": true,
+        "Fire": true,
+        "Particles": false,
+        "Particle Types": "Hit Particles"
+      }
+    },
+    "changehand": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Main X": 0.0,
+        "Main Y": 0.0,
+        "Main Z": 0.0,
+        "Main Scale": 1.0,
+        "Off X": 0.0,
+        "Off Y": 0.0,
+        "Off Z": 0.0,
+        "Off Scale": 1.0,
+        "Upon Impact": false,
+        "Bind": -1,
+        "No Hand Sway": false
+      }
+    },
+    "hit_range": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Radius": 3.0,
+        "Render Mode": "Thick",
+        "Thickness": 0.15,
+        "Height": 0.0,
+        "Nearest Only": false,
+        "Show Self": true,
+        "Max Search Distance": 50.0,
+        "Max Render Distance": 100.0,
+        "Color": -2130771968,
+        "In Range Color": -2147418368,
+        "Outline Opacity": 0.5,
+        "Color When In Range": true,
+        "Random Colors": false,
+        "Circle Segments": 60.0
+      }
+    },
+    "auc_helper": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Bind": -1
+      }
+    },
+    "binds": {
+      "enabled": true,
+      "key": 0,
+      "settings": {
+        "Bind 1 Key": -1,
+        "Bind 1 Message": "",
+        "Bind 2 Key": -1,
+        "Bind 2 Message": "",
+        "Bind 3 Key": -1,
+        "Bind 3 Message": "",
+        "Bind 4 Key": -1,
+        "Bind 4 Message": "",
+        "Bind 5 Key": -1,
+        "Bind 5 Message": "",
+        "Bind 6 Key": -1,
+        "Bind 6 Message": "",
+        "Bind 7 Key": -1,
+        "Bind 7 Message": "",
+        "Bind 8 Key": -1,
+        "Bind 8 Message": ""
+      }
+    },
+    "mention_highlight": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Match Your Username": true,
+        "Extra Triggers": "",
+        "Recolor Match": true,
+        "Highlight Color": -22016,
+        "Bold": true,
+        "Underline": false,
+        "Play Sound": true,
+        "Volume": 0.6,
+        "Pitch": 1.4
+      }
+    },
+    "sky_customizer": {
+      "enabled": true,
+      "key": 0,
+      "settings": {
+        "Mode": "Tint",
+        "Base Color": -996567,
+        "Night Color": -15068621,
+      "Intensity": 0.5,
+        "Sunrise/Sunset Boost": 1.0
+      }
+    },
+    "custom_fog": {
+      "enabled": true,
+      "key": 0,
+      "settings": {
+      "Distance": 96.0,
+      "Density": 0.5,
+        "Color Mode": "Custom",
+        "Fog Color": -9534521,
+        "Affect Sky Fog": true
+      }
+    },
+    "auto_respawn": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Command": "home"
+      }
+    },
+    "mace_indicator": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Opacity": 55.0
+      }
+    },
+    "chunk_animator": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Duration": 600.0,
+        "Distance": 64.0,
+        "Animation Type": "Bottom",
+        "Side": "South",
+        "Easing": "Decelerate"
+      }
+    },
+    "scoreboard_hud": {
+      "enabled": false,
+      "key": 0,
+      "hud_x": 0.0,
+      "hud_y": 0.0,
+      "hud_x_ratio": 0.0,
+      "hud_y_ratio": 0.0,
+      "hud_scale": 1.0,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Show Title": true
+      }
+    }
+  },
+  "theme": "Lunar Blue",
+  "blurRadius": 5.0,
+  "menuPanoramaSpeed": 10.0,
+  "menuGuiFpsLimit": 60,
+  "menuPanoramaPreset": "vanilla",
+  "customMainMenuEnabled": true,
+  "menuPanoramaSpeedScaleVersion": 3
+}

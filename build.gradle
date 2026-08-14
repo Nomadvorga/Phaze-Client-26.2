@@ -1,0 +1,130 @@
+
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.17-SNAPSHOT'
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    mavenCentral()
+    // Modrinth Maven - hosts Sodium jars for compile-time references only.
+    // The optional Sodium-compat mixins need Sodium's public renderer classes
+    // on the compile classpath; no Sodium code is bundled into the output.
+    maven {
+        url 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // Sodium 0.9.1+mc26.2 - compile-only, never bundled. At runtime the
+    // sodium.* mixins are gated by FabricLoader.isModLoaded("sodium") through
+    // PhazeMixinPlugin, so users without Sodium are unaffected.
+    compileOnly "maven.modrinth:sodium:${project.sodium_version}"
+
+    // Iris - compile-only via local jar in libs-compileonly/. Modrinth's maven
+    // version slug for Iris is unstable across uploads, so a local file is the
+    // reliable way to satisfy loom's @Mixin(targets = "...") class existence
+    // check. Never bundled, and the iris.* mixins are gated the same way.
+    compileOnly fileTree(dir: 'libs-compileonly', include: ['*.jar'])
+
+}
+
+// Minecraft 26.2 removed the immediate GuiGraphics/Tesselator render path.
+// The actual port lives in gui26 and uses the new extraction/render-state API;
+// the preserved 1.21.4 sources remain reference material and must not be
+// packaged as executable classes (doing so would create duplicate hooks).
+sourceSets {
+    main {
+        java {
+            setSrcDirs(['src/main/java'])
+            include 'vorga/phazeclient/gui26/**'
+            include 'vorga/phazeclient/base/util/Lang.java'
+        }
+        resources {
+            setSrcDirs(['src/main/resources'])
+            include 'fabric.mod.json'
+            include 'phazeclient.mixins.json'
+            include 'phaze/module-manifest.json'
+            include 'phaze/module-manifest.sig'
+            // The 26.2 canvas loads the real medium/bold MSDF atlases from
+            // the resource manager.  Keep these explicit because this source
+            // set intentionally packages only resources used by gui26.
+            include 'assets/minecraft/msdf/**'
+            include 'assets/phaze/gui/**'
+            include 'assets/phaze/cosmetics/**'
+            include 'assets/phaze/menu/**'
+            include 'assets/phaze/msdf/**'
+            include 'assets/phaze/panorama/**'
+            include 'assets/phaze/post/**'
+            include 'assets/phaze/prediction/**'
+            include 'assets/phaze/shaders/**'
+            include 'assets/phaze/textures/**'
+            include 'assets/phaze/phaze.png'
+            // Geometry, textures and previews referenced by CosmeticCatalog.
+            include 'assets/pulsecosmetics/**'
+            // Sodium's terrain vertex stage is extended in-place so the
+            // original per-section upload clock can drive every Phaze chunk
+            // animation on both the OpenGL and Vulkan Sodium pipelines.
+            include 'resourcepacks/phaze_sodium/**'
+        }
+    }
+}
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "minecraft_version", project.minecraft_version
+    inputs.property "loader_version", project.loader_version
+    filteringCharset "UTF-8"
+
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version,
+               "minecraft_version": project.minecraft_version,
+               "loader_version": project.loader_version
+    }
+}
+
+def targetJavaVersion = 25
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = "UTF-8"
+    if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
+        it.options.release.set(targetJavaVersion)
+    }
+}
+
+java {
+    def javaVersion = JavaVersion.toVersion(targetJavaVersion)
+    if (JavaVersion.current() < javaVersion) {
+        toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+    }
+    withSourcesJar()
+}
+
+jar {
+    from("LICENSE") {
+        rename { "${it}_${project.archivesBaseName}"}
+    }
+}
+
+// configure the maven publication
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+
+    repositories {}
+}

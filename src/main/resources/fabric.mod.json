@@ -1,0 +1,31 @@
+
+{
+  "schemaVersion": 1,
+  "id": "phazeclient",
+  "version": "${version}",
+  "name": "PhazeClient",
+  "description": "PhazeClient for Minecraft 26.2.",
+  "icon": "assets/phaze/phaze.png",
+  "authors": [
+    "Nomadvorga"
+  ],
+  "contact": {
+    "website": "none",
+    "repo": "none"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "vorga.phazeclient.gui26.PhazeClient"
+    ]
+  },
+  "mixins": [
+    "phazeclient.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "~${minecraft_version}"
+  }
+}

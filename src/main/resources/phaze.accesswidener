@@ -1,0 +1,31 @@
+accessWidener	v2	official
+accessible	field	com/mojang/blaze3d/vertex/PoseStack	poses	Ljava/util/List;
+accessible	field	net/minecraft/client/renderer/texture/AbstractTexture	sampler	Lcom/mojang/blaze3d/textures/GpuSampler;
+accessible	field	net/minecraft/world/entity/Entity	deltaMovement	Lnet/minecraft/world/phys/Vec3;
+accessible	field	net/minecraft/network/protocol/game/ServerboundMovePlayerPacket	onGround	Z
+mutable	field	net/minecraft/network/protocol/game/ServerboundMovePlayerPacket	onGround	Z
+mutable	field	net/minecraft/world/phys/Vec3	x	D
+mutable	field	net/minecraft/world/phys/Vec3	y	D
+mutable	field	net/minecraft/world/phys/Vec3	z	D
+accessible	method	net/minecraft/world/entity/Entity	getInputVector	(Lnet/minecraft/world/phys/Vec3;FF)Lnet/minecraft/world/phys/Vec3;
+accessible	field	com/mojang/blaze3d/platform/InputConstants$Type	map	Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;
+accessible	field	net/minecraft/client/KeyMapping	clickCount	I
+accessible	field	net/minecraft/client/MouseHandler	accumulatedDX	D
+accessible	field	net/minecraft/client/MouseHandler	accumulatedDY	D
+accessible	method	net/minecraft/client/Camera	setRotation	(FF)V
+accessible	method	net/minecraft/client/Camera	setPosition	(Lnet/minecraft/world/phys/Vec3;)V
+accessible	method	net/minecraft/client/Minecraft	startAttack	()Z
+accessible	method	net/minecraft/client/Minecraft	startUseItem	()V
+accessible	field	com/mojang/blaze3d/platform/NativeImage	pixels	J
+accessible	field	net/minecraft/world/item/ItemCooldowns	tickCount	I
+accessible	field	net/minecraft/world/item/ItemCooldowns	cooldowns	Ljava/util/Map;
+accessible	class	net/minecraft/world/item/ItemCooldowns$CooldownInstance
+accessible	field	net/minecraft/world/item/ItemCooldowns$CooldownInstance	endTime	I
+accessible	field	net/minecraft/client/renderer/item/ItemStackRenderState	layers	[Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;
+accessible	field	net/minecraft/client/renderer/item/ItemStackRenderState	activeLayerCount	I
+accessible	field	com/mojang/blaze3d/pipeline/RenderTarget	depthTexture	Lcom/mojang/blaze3d/textures/GpuTexture;
+accessible	field	net/minecraft/client/gui/components/BossHealthOverlay	events	Ljava/util/Map;
+accessible	field	net/minecraft/world/entity/player/Player	inventory	Lnet/minecraft/world/entity/player/Inventory;
+accessible	method	net/minecraft/client/model/geom/ModelPart	compile	(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V
+accessible	class	net/minecraft/client/renderer/ShaderManager$CompilationCache
+accessible	method	net/minecraft/client/renderer/rendertype/RenderType	create	(Ljava/lang/String;Lnet/minecraft/client/renderer/rendertype/RenderSetup;)Lnet/minecraft/client/renderer/rendertype/RenderType;
