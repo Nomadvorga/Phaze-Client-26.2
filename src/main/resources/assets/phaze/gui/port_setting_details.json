@@ -1,0 +1,400 @@
+{
+  "tnt_countdown|Show Text": {
+    "kind": "BOOLEAN",
+    "label": "Show Text",
+    "section": ""
+  },
+  "tnt_countdown|Text Background": {
+    "kind": "BOOLEAN",
+    "label": "Text Background",
+    "section": ""
+  },
+  "tnt_countdown|Time Format": {
+    "kind": "SELECT",
+    "label": "Time Format",
+    "section": ""
+  },
+  "tnt_countdown|Dynamic Color": {
+    "kind": "BOOLEAN",
+    "label": "Dynamic Color",
+    "section": ""
+  },
+  "tnt_countdown|Color": {
+    "kind": "COLOR",
+    "label": "Color",
+    "section": ""
+  },
+  "tnt_countdown|Scale": {
+    "kind": "VALUE",
+    "label": "Scale",
+    "section": "",
+    "min": 0.5,
+    "max": 2.5,
+    "step": 0.1
+  },
+  "shiny_pots|All Potions": {
+    "kind": "BOOLEAN",
+    "label": "All Potions",
+    "section": ""
+  },
+  "shiny_pots|XP Bottles": {
+    "kind": "BOOLEAN",
+    "label": "XP Bottles",
+    "section": ""
+  },
+  "shiny_pots|Ominous Bottles": {
+    "kind": "BOOLEAN",
+    "label": "Ominous Bottles",
+    "section": ""
+  },
+  "kill_sounds|Sound": {
+    "kind": "SELECT",
+    "label": "Sound",
+    "section": "General"
+  },
+  "kill_sounds|Volume": {
+    "kind": "VALUE",
+    "label": "Volume",
+    "section": "General",
+    "min": 10,
+    "max": 100,
+    "step": 5
+  },
+  "kill_sounds|Pitch": {
+    "kind": "VALUE",
+    "label": "Pitch",
+    "section": "General",
+    "min": 0.5,
+    "max": 2,
+    "step": 0.1
+  },
+  "kill_sounds|Players Only": {
+    "kind": "BOOLEAN",
+    "label": "Players Only",
+    "section": "General"
+  },
+  "low_health_warning|Threshold (HP)": {
+    "kind": "VALUE",
+    "label": "Threshold (HP)",
+    "section": "Color",
+    "min": 2,
+    "max": 14,
+    "step": 1
+  },
+  "low_health_warning|Color": {
+    "kind": "COLOR",
+    "label": "Color",
+    "section": "Color"
+  },
+  "low_health_warning|Pulse Speed": {
+    "kind": "VALUE",
+    "label": "Pulse Speed",
+    "section": "Color",
+    "min": 1,
+    "max": 5,
+    "step": 0.5
+  },
+  "low_health_warning|Heartbeat Sound": {
+    "kind": "BOOLEAN",
+    "label": "Heartbeat Sound",
+    "section": "Color"
+  },
+  "low_health_warning|Sound Volume": {
+    "kind": "VALUE",
+    "label": "Sound Volume",
+    "section": "Color",
+    "min": 10,
+    "max": 100,
+    "step": 5
+  },
+  "chunk_borders|Grid Size": {
+    "kind": "VALUE",
+    "label": "Grid Size",
+    "section": "",
+    "min": 1,
+    "max": 5,
+    "step": 1
+  },
+  "chunk_borders|Grid Line Thickness": {
+    "kind": "VALUE",
+    "label": "Line Thickness",
+    "section": "",
+    "min": 1,
+    "max": 5,
+    "step": 1
+  },
+  "chunk_borders|Grid Color": {
+    "kind": "COLOR",
+    "label": "Grid Color",
+    "section": ""
+  },
+  "chunk_borders|Grid": {
+    "kind": "BOOLEAN",
+    "label": "Grid",
+    "section": "Grid"
+  },
+  "chunk_borders|Inner Line Thickness": {
+    "kind": "VALUE",
+    "label": "Line Thickness",
+    "section": "Grid",
+    "min": 1,
+    "max": 5,
+    "step": 1
+  },
+  "chunk_borders|Inner Chunk Corner Color": {
+    "kind": "COLOR",
+    "label": "Inner Chunk Corner Color",
+    "section": "Grid"
+  },
+  "chunk_borders|Inner Corners": {
+    "kind": "BOOLEAN",
+    "label": "Inner Corners",
+    "section": "Inner Corners"
+  },
+  "chunk_borders|Outer Line Thickness": {
+    "kind": "VALUE",
+    "label": "Line Thickness",
+    "section": "Inner Corners",
+    "min": 1,
+    "max": 5,
+    "step": 1
+  },
+  "chunk_borders|Outer Chunk Corner Color": {
+    "kind": "COLOR",
+    "label": "Outer Chunk Corner Color",
+    "section": "Inner Corners"
+  },
+  "chunk_borders|Outer Corners": {
+    "kind": "BOOLEAN",
+    "label": "Outer Corners",
+    "section": "Outer Corners"
+  },
+  "waypoints|Chat Waypoints": {
+    "kind": "BOOLEAN",
+    "label": "Chat Waypoints",
+    "section": ""
+  },
+  "waypoints|Death Waypoint": {
+    "kind": "BOOLEAN",
+    "label": "Death Waypoint",
+    "section": ""
+  },
+  "waypoints|Death Color": {
+    "kind": "COLOR",
+    "label": "Death Color",
+    "section": ""
+  },
+  "waypoints|Max Distance": {
+    "kind": "VALUE",
+    "label": "Max Distance",
+    "section": "",
+    "min": 100,
+    "max": 30000,
+    "step": 100
+  },
+  "glint_colorizer|Mode": {
+    "kind": "SELECT",
+    "label": "Mode",
+    "section": "General"
+  },
+  "glint_colorizer|Color": {
+    "kind": "COLOR",
+    "label": "Color",
+    "section": "General"
+  },
+  "glint_colorizer|Speed": {
+    "kind": "VALUE",
+    "label": "Speed",
+    "section": "General",
+    "min": 0.2,
+    "max": 4,
+    "step": 0.1
+  },
+  "oldanimations|Sword Blocking": {
+    "kind": "BOOLEAN",
+    "label": "Sword Blocking",
+    "section": "Sword Blocking"
+  },
+  "oldanimations|1.7 Swing": {
+    "kind": "BOOLEAN",
+    "label": "1.7 Swing",
+    "section": "Swing & Equip"
+  },
+  "oldanimations|No Re-Equip": {
+    "kind": "BOOLEAN",
+    "label": "No Re-Equip",
+    "section": "Swing & Equip"
+  },
+  "oldanimations|Swing Speed": {
+    "kind": "VALUE",
+    "label": "Swing Speed",
+    "section": "Swing & Equip",
+    "min": 0.5,
+    "max": 2,
+    "step": 0.05
+  },
+  "oldanimations|1.7 Bow": {
+    "kind": "BOOLEAN",
+    "label": "1.7 Bow",
+    "section": "Actions"
+  },
+  "oldanimations|1.7 Rod": {
+    "kind": "BOOLEAN",
+    "label": "1.7 Rod",
+    "section": "Actions"
+  },
+  "oldanimations|1.7 Sneak": {
+    "kind": "BOOLEAN",
+    "label": "1.7 Sneak",
+    "section": "Sneak"
+  },
+  "three_d_skins|Voxel Depth": {
+    "kind": "VALUE",
+    "label": "Voxel Depth",
+    "section": "Visible",
+    "min": 0.2,
+    "max": 1.2,
+    "step": 0.05
+  },
+  "three_d_skins|Max Distance": {
+    "kind": "VALUE",
+    "label": "Max Distance",
+    "section": "Visible",
+    "min": 12,
+    "max": 64,
+    "step": 4
+  },
+  "three_d_skins|Show Others": {
+    "kind": "BOOLEAN",
+    "label": "Show Others",
+    "section": "Visible"
+  },
+  "three_d_skins|3D Hat": {
+    "kind": "BOOLEAN",
+    "label": "3D Hat",
+    "section": "Visible"
+  },
+  "three_d_skins|3D Jacket": {
+    "kind": "BOOLEAN",
+    "label": "3D Jacket",
+    "section": "Visible"
+  },
+  "three_d_skins|3D Sleeves": {
+    "kind": "BOOLEAN",
+    "label": "3D Sleeves",
+    "section": "Visible"
+  },
+  "three_d_skins|3D Pants": {
+    "kind": "BOOLEAN",
+    "label": "3D Pants",
+    "section": "Visible"
+  },
+  "wave_capes|Gravity": {
+    "kind": "VALUE",
+    "label": "Gravity",
+    "section": "",
+    "min": 5,
+    "max": 50,
+    "step": 1
+  },
+  "wave_capes|Height Drag": {
+    "kind": "VALUE",
+    "label": "Height Drag",
+    "section": "",
+    "min": 1,
+    "max": 10,
+    "step": 0.5
+  },
+  "wave_capes|Strafe Drag": {
+    "kind": "VALUE",
+    "label": "Strafe Drag",
+    "section": "",
+    "min": 0.5,
+    "max": 5,
+    "step": 0.5
+  },
+  "wave_capes|Wind Ripple": {
+    "kind": "BOOLEAN",
+    "label": "Wind Ripple",
+    "section": ""
+  },
+  "pack_organizer|Search Bar": {
+    "kind": "BOOLEAN",
+    "label": "Search Bar",
+    "section": ""
+  },
+  "pack_organizer|Pack Previews": {
+    "kind": "BOOLEAN",
+    "label": "Pack Previews",
+    "section": ""
+  },
+  "killstreak_hud|Players Only": {
+    "kind": "BOOLEAN",
+    "label": "Players Only",
+    "section": ""
+  },
+  "killstreak_hud|X Offset": {
+    "kind": "VALUE",
+    "label": "X Offset",
+    "section": "",
+    "min": 0,
+    "max": 1920,
+    "step": 5
+  },
+  "killstreak_hud|Y Offset": {
+    "kind": "VALUE",
+    "label": "Y Offset",
+    "section": "",
+    "min": 0,
+    "max": 1080,
+    "step": 5
+  },
+  "pack_display_hud|Показывать иконку пака": {
+    "kind": "BOOLEAN",
+    "label": "Показывать иконку пака",
+    "section": ""
+  },
+  "pack_display_hud|Показывать описание": {
+    "kind": "BOOLEAN",
+    "label": "Показывать описание",
+    "section": ""
+  },
+  "pack_display_hud|Игнорировать серверный пак": {
+    "kind": "BOOLEAN",
+    "label": "Игнорировать серверный пак",
+    "section": ""
+  },
+  "pack_display_hud|Порядок паков": {
+    "kind": "SELECT",
+    "label": "Порядок паков",
+    "section": ""
+  },
+  "bossbar_tweaker|Render Health": {
+    "kind": "BOOLEAN",
+    "label": "Render Health",
+    "section": ""
+  },
+  "bossbar_tweaker|Render Text": {
+    "kind": "BOOLEAN",
+    "label": "Render Text",
+    "section": ""
+  },
+  "bossbar_tweaker|Mode": {
+    "kind": "SELECT",
+    "label": "Mode",
+    "section": "Color"
+  },
+  "bossbar_tweaker|Fill Color": {
+    "kind": "COLOR",
+    "label": "Fill Color",
+    "section": "Color"
+  },
+  "bossbar_tweaker|Rainbow Speed": {
+    "kind": "VALUE",
+    "label": "Rainbow Speed",
+    "section": "Color",
+    "min": 0.1,
+    "max": 1,
+    "step": 0.05
+  }
+}

@@ -42,10 +42,8 @@ dependencies {
 
 }
 
-// Minecraft 26.2 removed the immediate GuiGraphics/Tesselator render path.
-// The actual port lives in gui26 and uses the new extraction/render-state API;
-// the preserved 1.21.4 sources remain reference material and must not be
-// packaged as executable classes (doing so would create duplicate hooks).
+// The runnable port uses 26.2's extraction/render-state API. Legacy sources
+// outside gui26 are reference material and must not create duplicate hooks.
 sourceSets {
     main {
         java {
@@ -67,6 +65,9 @@ sourceSets {
             include 'assets/phaze/cosmetics/**'
             include 'assets/phaze/menu/**'
             include 'assets/phaze/msdf/**'
+            include 'assets/phaze/lang/**'
+            include 'assets/phaze/sounds/**'
+            include 'assets/phaze/sounds.json'
             include 'assets/phaze/panorama/**'
             include 'assets/phaze/post/**'
             include 'assets/phaze/prediction/**'
@@ -96,6 +97,17 @@ processResources {
     }
 }
 
+tasks.register('verifyPortResources', Exec) {
+    group = 'verification'
+    description = 'Checks source integrity, catalog entries, sounds and registered mixins'
+    if (System.getProperty('os.name').toLowerCase().contains('windows')) {
+        commandLine 'py', '-3', 'scripts/verify-port-resources.py'
+    } else {
+        commandLine 'python3', 'scripts/verify-port-resources.py'
+    }
+}
+tasks.named('check') { dependsOn 'verifyPortResources' }
+
 def targetJavaVersion = 25
 tasks.withType(JavaCompile).configureEach {
     it.options.encoding = "UTF-8"
@@ -110,6 +122,28 @@ java {
         toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
     }
     withSourcesJar()
+}
+
+sourceSets {
+    portSmoke {
+        compileClasspath += sourceSets.main.output + configurations.compileClasspath
+        runtimeClasspath += output + compileClasspath + configurations.runtimeClasspath
+    }
+}
+
+loom {
+    mods {
+        phazePortSmoke { sourceSet sourceSets.portSmoke }
+    }
+    runs {
+        portSmoke {
+            client()
+            source sourceSets.portSmoke
+            runDir 'build/port-smoke-client'
+            vmArg '-Dphaze.rules.api='
+            vmArg '-Dphaze.port.smoke=true'
+        }
+    }
 }
 
 jar {

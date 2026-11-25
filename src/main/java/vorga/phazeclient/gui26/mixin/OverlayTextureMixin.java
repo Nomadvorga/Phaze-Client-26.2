@@ -40,10 +40,7 @@ abstract class OverlayTextureMixin {
         }
         int argb = PhazeRuntime.color("hitcolor", "Hit Color", 0xFFFF0000);
         int alpha = 255 - (argb >>> 24);
-        int red = argb >>> 16 & 255;
-        int green = argb >>> 8 & 255;
-        int blue = argb & 255;
-        // NativeImage's packed pixel order is ABGR. Keep the legacy inverted overlay alpha.
-        return alpha << 24 | blue << 16 | green << 8 | red;
+        // 26.2 setPixel accepts ARGB and performs the ABGR conversion internally.
+        return alpha << 24 | argb & 0xFFFFFF;
     }
 }

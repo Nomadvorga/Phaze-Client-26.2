@@ -16,21 +16,30 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import vorga.phazeclient.gui26.PhazeRuntime;
 import vorga.phazeclient.gui26.UtilityModuleRuntime;
+import vorga.phazeclient.gui26.CombatFeedbackRuntime;
 
 @Mixin(ClientPacketListener.class)
 abstract class ClientPacketListenerModulesMixin {
-    @Inject(method = "handleEntityEvent", at = @At("HEAD"))
+    @Inject(method = "handleEntityEvent", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
+            shift = At.Shift.AFTER))
     private void phaze$totemTracker(ClientboundEntityEventPacket packet, CallbackInfo ci) {
-        if (packet.getEventId() != 35) return;
+        if (packet.getEventId() != 35 && packet.getEventId() != 3) return;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) return;
         Entity entity = packet.getEntity(minecraft.level);
+        if (packet.getEventId() == 3) {
+            CombatFeedbackRuntime.onDeathEvent(entity);
+            return;
+        }
         if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
             UtilityModuleRuntime.recordTotemUse(living);
         }
     }
 
-    @Inject(method = "handleTakeItemEntity", at = @At("HEAD"))
+    @Inject(method = "handleTakeItemEntity", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
+            shift = At.Shift.AFTER))
     private void phaze$itemPickupLogger(ClientboundTakeItemEntityPacket packet, CallbackInfo ci) {
         if (!PhazeRuntime.enabled("item_pickup_logger")) return;
         Minecraft minecraft = Minecraft.getInstance();

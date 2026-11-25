@@ -43,6 +43,9 @@ public final class PhazeClient implements ClientModInitializer {
                             ResourcePackActivationType.ALWAYS_ENABLED));
         }
         ConfigProfileService.initialize();
+        net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addFirst(
+                Identifier.fromNamespaceAndPath("phaze", "low_health_warning"),
+                (graphics, delta) -> CombatFeedbackRuntime.renderLowHealth(graphics));
         HudOverlay.register();
         WorldModuleRenderer.register();
         ChunkAnimatorRuntime.register();
@@ -71,6 +74,8 @@ public final class PhazeClient implements ClientModInitializer {
 
     private void onEndTick(Minecraft minecraft) {
         PhazeRuntime.tick();
+        PhazeRuntime.tickBinds(minecraft);
+        CombatFeedbackRuntime.tick(minecraft);
         RemoteRulesService.getInstance().tick(minecraft);
         HudOverlay.tick(minecraft);
         ClientModuleHooks.tick(minecraft);

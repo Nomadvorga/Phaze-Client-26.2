@@ -45,6 +45,7 @@ public final class ChunkAnimatorRuntime {
             playerYAtLoad.put(key, player == null ? 0.0F : (float)player.getY());
         });
         ClientChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
+            if (activeLevel != level) return;
             long key = ChunkPos.pack(chunk.getPos().x(), chunk.getPos().z());
             loadedAt.remove(key);
             playerYAtLoad.remove(key);
@@ -194,8 +195,9 @@ public final class ChunkAnimatorRuntime {
         if (!PhazeRuntime.enabled("chunk_animator")) return original;
         String type = PhazeRuntime.text("chunk_animator", "Animation Type");
         if (type.equalsIgnoreCase("Scale")) {
-            float scale = progress(blockX, blockZ);
-            if (scale >= .9999F) return original;
+            float progress = progress(blockX, blockZ);
+            if (progress >= .9999F) return original;
+            float scale = AnimationEasing.apply(progress, PhazeRuntime.text("chunk_animator", "Easing"));
             float cx = (float)(blockX + 8.0 - cameraX);
             float cy = (float)(blockY + 8.0 - cameraY);
             float cz = (float)(blockZ + 8.0 - cameraZ);

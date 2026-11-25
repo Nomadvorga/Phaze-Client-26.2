@@ -25,8 +25,10 @@ abstract class ChatLineTextAnimationMixin {
         float dx = ClientModuleHooks.chatOffsetX();
         float dy = ClientModuleHooks.chatOffsetY();
         val$graphics.updatePose(matrix -> matrix.translate(dx, dy));
-        boolean result = original.call(graphics, y, opacity, text);
-        val$graphics.updatePose(matrix -> matrix.translate(-dx, -dy));
-        return result;
+        try {
+            return original.call(graphics, y, opacity, text);
+        } finally {
+            val$graphics.updatePose(matrix -> matrix.translate(-dx, -dy));
+        }
     }
 }

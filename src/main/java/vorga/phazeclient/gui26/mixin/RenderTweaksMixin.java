@@ -4,6 +4,7 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -28,6 +29,15 @@ public final class RenderTweaksMixin {
         private void phaze$hideParticles(ParticleOptions options, double x, double y, double z,
                                          double vx, double vy, double vz, CallbackInfoReturnable<Particle> cir) {
             if (RenderTweaksHooks.hideParticle(options)) cir.setReturnValue(null);
+        }
+    }
+
+    /** Mining particles bypass createParticle and allocate TerrainParticle directly. */
+    @Mixin(ClientLevel.class)
+    public static abstract class BlockParticles {
+        @Inject(method = {"addDestroyBlockEffect", "addBreakingBlockEffect"}, at = @At("HEAD"), cancellable = true)
+        private void phaze$skipBlockParticles(CallbackInfo ci) {
+            if (RenderTweaksHooks.hideBlockParticles()) ci.cancel();
         }
     }
 

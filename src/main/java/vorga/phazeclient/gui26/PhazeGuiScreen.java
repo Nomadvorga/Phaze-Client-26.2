@@ -126,6 +126,7 @@ public final class PhazeGuiScreen extends Screen {
     private boolean groupOpen;
     private boolean itemEnabled = true;
     private boolean bindListening;
+    private int moduleBindListening = -1;
     private boolean textFocused;
     private String catalogInputId = "";
     private int catalogCaret;
@@ -1120,6 +1121,10 @@ public final class PhazeGuiScreen extends Screen {
         c.bold(name.toUpperCase(Locale.ROOT), 8.4F, x + 20, y, alpha(LegacyPalette.TEXT, alpha));
         c.text(MODULES[detailModule].description(), 4.7F, x + 20, y + 9,
                 alpha(LegacyPalette.MUTED, alpha));
+        String bindLabel = moduleBindListening == detailModule ? "PRESS KEY..."
+                : "Bind: " + (PhazeRuntime.moduleKey(MODULES[detailModule].id()) == 0 ? "N/A"
+                : BindKeyUtil.name(PhazeRuntime.moduleKey(MODULES[detailModule].id())));
+        c.text(bindLabel, 5.7F, baseX + w - 80, y + 23, alpha(LegacyPalette.TEXT, alpha));
 
         settingHits.clear();
         catalogHitSettings.clear();
@@ -1135,8 +1140,17 @@ public final class PhazeGuiScreen extends Screen {
         if (settings.isEmpty()) {
             rowY = legacySection(c, rowX, rowY, rowW, "NO SETTINGS", alpha, viewportTop, viewportBottom);
         } else {
+            String section = "";
             for (SettingInfo setting : settings) {
                 if (!isCatalogSettingVisible(setting)) continue;
+                var detail = LegacyModuleCatalog.detail(setting.moduleId(), setting.qualifiedName());
+                if (detail != null && detail.has("section")) {
+                    String nextSection = detail.get("section").getAsString();
+                    if (!nextSection.isEmpty() && !nextSection.equals(section)) {
+                        section = nextSection;
+                        rowY = legacySection(c, rowX, rowY, rowW, section, alpha, viewportTop, viewportBottom);
+                    }
+                }
                 catalogHitSettings.put(setting.id(), setting);
                 rowY = drawCatalogSetting(c, setting, rowX, rowY, rowW, alpha, viewportTop, viewportBottom);
                 // ItemPickerSetting is authored as one compact row in
@@ -2164,6 +2178,11 @@ public final class PhazeGuiScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (moduleBindListening >= 0) {
+            PhazeRuntime.setModuleKey(MODULES[moduleBindListening].id(), event.button());
+            moduleBindListening = -1;
+            return true;
+        }
         if (bindListening && event.button() > GLFW.GLFW_MOUSE_BUTTON_RIGHT
                 && !catalogInputId.isBlank()) {
             catalogSettingValues.put(catalogInputId, event.button());
@@ -2322,6 +2341,10 @@ public final class PhazeGuiScreen extends Screen {
         int viewportBottom = panelY + panelHeight - 7;
         if (colorPopup) {
             return handleColorPopupClick(mx, my);
+        }
+        if (inside(mx, my, baseX + detailW - 84, baseY + 24, 80, 14)) {
+            moduleBindListening = detailModule;
+            return true;
         }
         if (inside(mx, my, baseX + 14, baseY + 5, 14, 14)) {
             detailOpen = false;
@@ -2587,6 +2610,11 @@ public final class PhazeGuiScreen extends Screen {
 
     private static ValueRange catalogRange(SettingInfo setting) {
         String key = setting.moduleId() + '|' + setting.qualifiedName();
+        var detail = LegacyModuleCatalog.detail(setting.moduleId(), setting.qualifiedName());
+        if (detail != null && detail.has("min")) {
+            return new ValueRange(detail.get("min").getAsDouble(), detail.get("max").getAsDouble(),
+                    detail.get("step").getAsDouble());
+        }
         // World colour groups repeat Brightness and Saturation under each
         // target with their own ranges, so they are matched on the qualified
         // name before the flat table below can claim them.
@@ -3039,6 +3067,14 @@ public final class PhazeGuiScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (moduleBindListening >= 0) {
+            if (event.key() != GLFW.GLFW_KEY_ESCAPE) {
+                PhazeRuntime.setModuleKey(MODULES[moduleBindListening].id(),
+                        event.key() == GLFW.GLFW_KEY_DELETE || event.key() == GLFW.GLFW_KEY_BACKSPACE ? 0 : event.key());
+            }
+            moduleBindListening = -1;
+            return true;
+        }
         if (itemPickerOpen) {
             if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
                 itemPickerOpen = false;

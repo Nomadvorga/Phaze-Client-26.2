@@ -11,7 +11,8 @@ import vorga.phazeclient.gui26.TextModuleRuntime;
 abstract class OutgoingChatMixin {
     @ModifyVariable(method = "sendChat", at = @At("HEAD"), argsOnly = true)
     private String phaze$antiCaps(String message) {
-        TextModuleRuntime.markOutgoing(message);
-        return ClientModuleHooks.outgoingChat(message);
+        String outgoing = ClientModuleHooks.outgoingChat(message);
+        TextModuleRuntime.markOutgoing(outgoing);
+        return outgoing;
     }
 }

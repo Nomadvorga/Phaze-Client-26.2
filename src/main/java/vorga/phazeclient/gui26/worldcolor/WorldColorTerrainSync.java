@@ -18,12 +18,19 @@ public final class WorldColorTerrainSync {
     private static long signature = Long.MIN_VALUE;
     private static long pendingSince;
     private static boolean pending;
+    private static Object activeLevel;
 
     private WorldColorTerrainSync() {
     }
 
     public static void tick(Minecraft minecraft) {
         long current = signature();
+        if (activeLevel != minecraft.level) {
+            activeLevel = minecraft.level;
+            signature = current;
+            pending = false;
+            return;
+        }
         if (current != signature) {
             signature = current;
             pending = true;

@@ -55,7 +55,9 @@ final class PhazeMsdfFont {
 
     float width(String text, float size) {
         float result = 0;
-        for (int codePoint : text.codePoints().toArray()) {
+        for (int index = 0; index < text.length();) {
+            int codePoint = text.codePointAt(index);
+            index += Character.charCount(codePoint);
             Glyph glyph = glyph(codePoint);
             if (glyph != null) result += glyph.advance * size;
         }
@@ -67,7 +69,9 @@ final class PhazeMsdfFont {
         float top = Float.POSITIVE_INFINITY;
         float bottom = Float.NEGATIVE_INFINITY;
         if (text != null) {
-            for (int codePoint : text.codePoints().toArray()) {
+            for (int index = 0; index < text.length();) {
+                int codePoint = text.codePointAt(index);
+                index += Character.charCount(codePoint);
                 Glyph glyph = glyph(codePoint);
                 Bounds plane = glyph == null ? null : glyph.plane();
                 if (plane == null) continue;

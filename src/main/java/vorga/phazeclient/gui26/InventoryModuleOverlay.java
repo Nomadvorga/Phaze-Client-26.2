@@ -45,28 +45,44 @@ public final class InventoryModuleOverlay {
     private static String highlightServerContext = "\u0000";
     private static int highlightAlpha;
     private static long lastEnchantedGapple;
-    private static boolean wasUsingEnchantedGapple;
+    private static int previousEnchantedGappleUseTicks = -1;
 
     private InventoryModuleOverlay() { }
 
     public static void tick(Minecraft minecraft) {
         if (minecraft.player == null) {
-            wasUsingEnchantedGapple = false;
+            previousEnchantedGappleUseTicks = -1;
             return;
         }
         boolean using = minecraft.player.isUsingItem()
                 && minecraft.player.getUseItem().is(Items.ENCHANTED_GOLDEN_APPLE);
-        if (wasUsingEnchantedGapple && !using) lastEnchantedGapple = System.currentTimeMillis();
-        wasUsingEnchantedGapple = using;
+        // Releasing use early is not consumption. Match the source's two-tick
+        // tolerance around the normal 32-tick enchanted-apple use duration.
+        if (previousEnchantedGappleUseTicks >= 30 && !using) {
+            lastEnchantedGapple = System.currentTimeMillis();
+        }
+        previousEnchantedGappleUseTicks = using ? minecraft.player.getTicksUsingItem() : -1;
     }
 
     public static int color(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return 0;
-        int healing = healingColor(stack);
-        if ((healing >>> 24) != 0) return healing;
-        int highlighted = highlightColor(stack);
-        if ((highlighted >>> 24) != 0) return highlighted;
-        return maceColor(stack);
+        // The source paints mace, item highlighter, then healing. Compose the
+        // same layers so enabling one helper does not silently suppress another.
+        return over(healingColor(stack), over(highlightColor(stack), maceColor(stack)));
+    }
+
+    private static int over(int foreground, int background) {
+        float foregroundAlpha = (foreground >>> 24) / 255.0F;
+        float backgroundAlpha = (background >>> 24) / 255.0F;
+        float resultAlpha = foregroundAlpha + backgroundAlpha * (1 - foregroundAlpha);
+        if (resultAlpha <= 0) return 0;
+        int result = Math.round(resultAlpha * 255) << 24;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            int channel = Math.round((((foreground >>> shift) & 255) * foregroundAlpha
+                    + ((background >>> shift) & 255) * backgroundAlpha * (1 - foregroundAlpha)) / resultAlpha);
+            result |= channel << shift;
+        }
+        return result;
     }
 
     private static int healingColor(ItemStack stack) {
@@ -78,15 +94,15 @@ public final class InventoryModuleOverlay {
         boolean lowSaturation = player.getFoodData().getSaturationLevel()
                 <= PhazeRuntime.number("healing_helper", "Gapple Saturation");
         float pulse = (float)Math.sin(Math.PI * (System.currentTimeMillis() % 500L) / 500.0);
-        float alpha = .45F * Math.max(0.0F, pulse);
-        if (isHealingPotion(stack) && lowHealth) return argb(lowSaturation ? 0x45DE6A : 0xFFE066, alpha);
+        float alpha = .55F * Math.max(0.0F, pulse);
+        if (isHealingPotion(stack) && lowHealth) return argb(lowSaturation ? 0x33FF55 : 0xFFD840, alpha);
         if (stack.is(Items.ENCHANTED_GOLDEN_APPLE)) {
             long cooldown = Math.max(1L, Math.round(
                     PhazeRuntime.number("healing_helper", "Enchanted Gapple Cooldown"))) * 1000L;
             if (lastEnchantedGapple == 0L || System.currentTimeMillis() - lastEnchantedGapple >= cooldown)
-                return argb(0xFF4D5B, alpha);
+                return argb(0xFF3030, alpha);
         }
-        if (stack.is(Items.GOLDEN_APPLE) && lowSaturation) return argb(0xFF9F43, alpha);
+        if (stack.is(Items.GOLDEN_APPLE) && lowSaturation) return argb(0xFF8A00, alpha);
         return 0;
     }
 

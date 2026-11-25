@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWVidMode;
 import org.lwjgl.system.MemoryStack;
@@ -53,6 +54,11 @@ public final class MotionBlurPass {
     private static final Matrix4f inverseProjection = new Matrix4f();
     private static final Vector3f currentPosition = new Vector3f();
     private static final Vector3f previousPosition = new Vector3f();
+    private static Vec3 currentWorldPosition = Vec3.ZERO;
+    private static Vec3 previousWorldPosition = Vec3.ZERO;
+    private static Object historyLevel;
+    private static Object historyCameraType;
+    private static long lastCaptureNanos;
     private static TextureTarget input;
     private static GpuBuffer config;
     private static boolean historyValid;
@@ -64,26 +70,38 @@ public final class MotionBlurPass {
     private MotionBlurPass() { }
 
     public static void capture(CameraRenderState camera) {
-        if (!PhazeRuntime.enabled("motion_blur")) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!PhazeRuntime.enabled("motion_blur") || mc.level == null) {
             historyValid = false;
             frameCaptured = false;
             staticFrames = 0;
             return;
         }
+        long now = System.nanoTime();
+        Object cameraType = mc.gameRenderer.gameRenderState().optionsRenderState.cameraType;
+        if (historyLevel != mc.level || historyCameraType != cameraType || now - lastCaptureNanos > 1_000_000_000L
+                || currentWorldPosition.distanceToSqr(camera.pos) > 64 * 64) {
+            historyValid = false;
+            staticFrames = 0;
+            lastFrameNanos = now;
+            smoothedFps = 0;
+        }
+        lastCaptureNanos = now;
+        historyLevel = mc.level;
+        historyCameraType = cameraType;
         currentView.set(camera.viewRotationMatrix);
         currentProjection.set(camera.projectionMatrix);
-        currentPosition.set((float)(camera.pos.x % 30000.0), (float)(camera.pos.y % 30000.0),
-                (float)(camera.pos.z % 30000.0));
+        currentWorldPosition = camera.pos;
         frameCaptured = true;
         if (!historyValid) {
             previousView.set(currentView);
             previousProjection.set(currentProjection);
-            previousPosition.set(currentPosition);
+            previousWorldPosition = currentWorldPosition;
             historyValid = true;
         }
         boolean still = currentView.equals(previousView)
                 && currentProjection.equals(previousProjection)
-                && currentPosition.equals(previousPosition);
+                && currentWorldPosition.equals(previousWorldPosition);
         staticFrames = still ? Math.min(STATIC_FRAMES_TO_SKIP, staticFrames + 1) : 0;
     }
 
@@ -94,7 +112,7 @@ public final class MotionBlurPass {
         if (strength != 0.0F && staticFrames < STATIC_FRAMES_TO_SKIP) render(strength);
         previousView.set(currentView);
         previousProjection.set(currentProjection);
-        previousPosition.set(currentPosition);
+        previousWorldPosition = currentWorldPosition;
         frameCaptured = false;
     }
 
@@ -104,6 +122,7 @@ public final class MotionBlurPass {
         GpuTexture source = main.getColorTexture();
         if (source == null || main.getDepthTextureView() == null) return;
         ensure(source);
+        if (!historyValid) return;
         GpuTexture copy = input.getColorTexture();
         if (copy == null) return;
         int width = Math.min(source.getWidth(0), copy.getWidth(0));
@@ -136,6 +155,14 @@ public final class MotionBlurPass {
     private static void writeConfig(int width, int height, float strength, int samples, float handThreshold) {
         inverseView.set(currentView).invert();
         inverseProjection.set(currentProjection).invert();
+        if (RenderSystem.getDevice().getDeviceInfo().isZZeroToOne()) {
+            inverseProjection.translate(0, 0, .5F).scale(1, 1, .5F);
+        }
+        // Subtract in double precision before uploading. Modulo world coordinates jumped by
+        // 30000 blocks at wrap boundaries and lost small movements far from the origin.
+        currentPosition.set((float)(currentWorldPosition.x - previousWorldPosition.x),
+                (float)(currentWorldPosition.y - previousWorldPosition.y), (float)(currentWorldPosition.z - previousWorldPosition.z));
+        previousPosition.zero();
         try (MemoryStack stack = MemoryStack.stackPush()) {
             ByteBuffer data = Std140Builder.onStack(stack, CONFIG_SIZE)
                     .putMat4f(inverseView)
@@ -144,7 +171,8 @@ public final class MotionBlurPass {
                     .putMat4f(previousProjection)
                     .putVec4(currentPosition.x, currentPosition.y, currentPosition.z, strength)
                     .putVec4(previousPosition.x, previousPosition.y, previousPosition.z, 1.0F / samples)
-                    .putVec4(width, height, Math.max(0.0F, Math.min(1.0F, handThreshold)), 0.0F)
+                    // Hands have not been submitted; legacy depth cutoffs are invalid with reversed Z.
+                    .putVec4(width, height, 0.0F, 0.0F)
                     .putIVec4(samples, samples / 2, 1, 0)
                     .get();
             RenderSystem.getDevice().createCommandEncoder().writeToBuffer(config.slice(), data);
@@ -155,7 +183,14 @@ public final class MotionBlurPass {
         int width = source.getWidth(0);
         int height = source.getHeight(0);
         if (input == null) input = new TextureTarget("phaze/motion blur input", width, height, false, source.getFormat());
-        else if (input.width != width || input.height != height) input.resize(width, height);
+        else if (input.getColorTexture().getFormat() != source.getFormat()) {
+            input.destroyBuffers();
+            input = new TextureTarget("phaze/motion blur input", width, height, false, source.getFormat());
+            historyValid = false;
+        } else if (input.width != width || input.height != height) {
+            input.resize(width, height);
+            historyValid = false;
+        }
         if (config == null || config.isClosed()) {
             config = RenderSystem.getDevice().createBuffer(() -> "phaze/motion blur config",
                     GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, CONFIG_SIZE);
@@ -198,6 +233,8 @@ public final class MotionBlurPass {
         if (config != null) config.close();
         config = null;
         historyValid = frameCaptured = false;
+        historyLevel = historyCameraType = null;
+        staticFrames = 0;
     }
 
     private static Identifier id(String path) {

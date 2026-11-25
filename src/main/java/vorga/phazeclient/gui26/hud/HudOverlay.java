@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.components.LerpingBossEvent;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -21,6 +22,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Inventory;
@@ -48,10 +50,12 @@ import vorga.phazeclient.gui26.remote.PhazeAnnouncements;
 import vorga.phazeclient.gui26.InventoryModuleOverlay;
 import vorga.phazeclient.gui26.UtilityModuleRuntime;
 import vorga.phazeclient.gui26.AnimationEasing;
+import vorga.phazeclient.gui26.CombatFeedbackRuntime;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -84,6 +88,10 @@ public final class HudOverlay {
     private static long lastTpsNanos;
     private static long lastGameTime;
     private static double tps = 20.0;
+    private static final double[] TPS_SAMPLES = new double[60];
+    private static int tpsSampleCount;
+    private static int tpsSampleWrite;
+    private static double tpsSampleSum;
     private static float lastHealth = Float.NaN;
     private static int combo;
     private static int comboTargetId = Integer.MIN_VALUE;
@@ -128,6 +136,15 @@ public final class HudOverlay {
     private static int cachedHudWidth = -1;
     private static int cachedHudHeight = -1;
     private static long cachedHudAt;
+    private static int cachedHudRevision = -1;
+    private static int cachedPackRevision = -1;
+    private static HudBounds bossBarBounds;
+    private static float bossRainbowHue;
+    private static long bossRainbowAt;
+    private static float directionYaw = Float.NaN;
+    private static long directionFrame;
+    private static boolean tabToggledOpen;
+    private static boolean tabToggleArmed;
 
     private HudOverlay() {
     }
@@ -161,7 +178,8 @@ public final class HudOverlay {
             net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement vanilla,
             GuiGraphicsExtractor graphics, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
-        boolean pressed = minecraft.options.keyPlayerList.isDown();
+        pollTabToggle(minecraft);
+        boolean pressed = tabRequestedOpen();
         long now = System.nanoTime();
         float dt = lastTabFrame == 0L ? 1.0F / 60.0F
                 : Mth.clamp((now - lastTabFrame) / 1_000_000_000.0F, 0.0F, .25F);
@@ -223,11 +241,13 @@ public final class HudOverlay {
                 float progress = tabScaleProgress;
                 float scale = Math.max(.01F, progress);
                 float pivotX = graphics.guiWidth() * .5F;
-                // Scale collapses around the approximate list centre;
-                // Slide+Scale retracts into the vanilla list's top edge.
+                int slots = minecraft.getConnection() == null ? 0
+                        : Math.min(80, minecraft.getConnection().getListedOnlinePlayers().size());
+                int rows = slots;
+                for (int columns = 1; rows > 20; rows = (slots + columns - 1) / columns) columns++;
                 float pivotY = style.equalsIgnoreCase("Slide+Scale")
                         ? 10.0F
-                        : graphics.guiHeight() * .25F;
+                        : 10.0F + rows * 4.5F;
                 graphics.pose().translate(pivotX, pivotY);
                 graphics.pose().scale(scale, scale);
                 graphics.pose().translate(-pivotX, -pivotY);
@@ -249,6 +269,36 @@ public final class HudOverlay {
     /** Used by HudAnimationsMixin to keep vanilla TAB alive while it closes. */
     public static boolean tabShouldKeepRendering() {
         return tabClosingRender;
+    }
+
+    public static boolean tabRequestedOpen() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return PhazeRuntime.enabled("tab_hud") && TabSettings.option("Toggle Tab", null, false)
+                ? tabToggledOpen : minecraft.options.keyPlayerList.isDown();
+    }
+
+    private static void pollTabToggle(Minecraft minecraft) {
+        if (!PhazeRuntime.enabled("tab_hud") || !TabSettings.option("Toggle Tab", null, false)
+                || minecraft.player == null) {
+            tabToggledOpen = tabToggleArmed = false;
+            return;
+        }
+        int presses = 0;
+        while (minecraft.options.keyPlayerList.consumeClick()) presses++;
+        if (!tabToggleArmed) {
+            tabToggleArmed = true;
+            return;
+        }
+        if ((presses & 1) == 1) tabToggledOpen = !tabToggledOpen;
+    }
+
+    public static int tabColor(int color) {
+        if (!PhazeRuntime.enabled("animations") || !PhazeRuntime.bool("animations", "Tab Fade")
+                || !PhazeRuntime.bool("animations", "Tab Slide")) return color;
+        String style = PhazeRuntime.text("animations", "Tab Animation");
+        float progress = style.equalsIgnoreCase("Scale") || style.equalsIgnoreCase("Slide+Scale")
+                ? tabScaleProgress : tabProgress;
+        return alpha(color, Math.round((color >>> 24) * Mth.clamp(progress, 0, 1)));
     }
 
     /** Returns the animated X while the mixin leaves every other hotbar pixel vanilla. */
@@ -280,6 +330,12 @@ public final class HudOverlay {
         return vanillaX - selected * 20 + Math.round(hotbarVisualSlot * 20.0F);
     }
 
+    public static int hotbarMirrorOffset() {
+        if (!PhazeRuntime.enabled("animations") || !PhazeRuntime.bool("animations", "Hotbar Slide")
+                || !PhazeRuntime.bool("animations", "Hotbar Rollover")) return 0;
+        return hotbarVisualSlot < 0 ? 180 : hotbarVisualSlot > 8 ? -180 : 0;
+    }
+
     public static boolean requiresBlur() {
         return blurRequired;
     }
@@ -288,6 +344,17 @@ public final class HudOverlay {
         if (minecraft.player == null || minecraft.level == null) {
             lastMovementNanos = 0L;
             lastTpsNanos = 0L;
+            tpsSampleCount = tpsSampleWrite = 0;
+            tpsSampleSum = 0;
+            tps = 20;
+            movementSpeed = 0.0;
+            lastHealth = Float.NaN;
+            lastReach = 0.0;
+            lastReachAt = 0L;
+            directionYaw = Float.NaN;
+            directionFrame = 0L;
+            bossBarBounds = null;
+            tabToggledOpen = tabToggleArmed = false;
             combo = 0;
             comboTargetId = Integer.MIN_VALUE;
             comboWasHit = false;
@@ -310,6 +377,13 @@ public final class HudOverlay {
             comboTargetId = Integer.MIN_VALUE;
             comboWasHit = false;
             comboLevel = minecraft.level;
+            lastMovementNanos = 0L;
+            lastTpsNanos = 0L;
+            tpsSampleCount = tpsSampleWrite = 0;
+            tpsSampleSum = 0;
+            tps = 20;
+            lastHealth = Float.NaN;
+            directionYaw = Float.NaN;
         }
         long handle = minecraft.getWindow().handle();
         boolean newLeft = GLFW.glfwGetMouseButton(handle, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
@@ -356,10 +430,19 @@ public final class HudOverlay {
         lastY = minecraft.player.getY();
         lastZ = minecraft.player.getZ();
 
-        if (lastTpsNanos != 0L && now - lastTpsNanos >= 1_000_000_000L) {
+        if (lastTpsNanos != 0L && now - lastTpsNanos >= 200_000_000L) {
             double seconds = (now - lastTpsNanos) / 1_000_000_000.0;
             long gameTime = minecraft.level.getGameTime();
-            tps = Mth.clamp((gameTime - lastGameTime) / seconds, 0.0, 20.0);
+            if (gameTime >= lastGameTime) {
+                double sample = (gameTime - lastGameTime) / seconds;
+                if (sample > 20.5) sample = 20;
+                if (tpsSampleCount == TPS_SAMPLES.length) tpsSampleSum -= TPS_SAMPLES[tpsSampleWrite];
+                else tpsSampleCount++;
+                TPS_SAMPLES[tpsSampleWrite] = sample;
+                tpsSampleSum += sample;
+                tpsSampleWrite = (tpsSampleWrite + 1) % TPS_SAMPLES.length;
+                tps = tpsSampleSum / tpsSampleCount;
+            }
             lastGameTime = gameTime;
             lastTpsNanos = now;
         } else if (lastTpsNanos == 0L) {
@@ -393,6 +476,8 @@ public final class HudOverlay {
             return;
         }
 
+        if (PhazeRuntime.enabled("pack_display_hud")) PackDisplayCache.update(minecraft);
+
         boolean cache = PhazeRuntime.enabled("hudoptimizer")
                 && !(minecraft.gui.screen() instanceof ChatScreen);
         if (cache) {
@@ -404,6 +489,8 @@ public final class HudOverlay {
             long interval = 1_000_000_000L / refreshRate;
             boolean invalid = cachedHudState == null || cachedHudWorld != minecraft.level
                     || cachedHudWidth != width || cachedHudHeight != height
+                    || cachedHudRevision != PhazeRuntime.revision()
+                    || cachedPackRevision != PackDisplayCache.revision()
                     || now - cachedHudAt >= interval;
             if (invalid) {
                 GuiRenderState state = new GuiRenderState();
@@ -414,13 +501,17 @@ public final class HudOverlay {
                 cachedHudWidth = width;
                 cachedHudHeight = height;
                 cachedHudAt = now;
+                cachedHudRevision = PhazeRuntime.revision();
+                cachedPackRevision = PackDisplayCache.revision();
             }
             replayHudCache(graphics);
+            extractLiveHud(graphics, deltaTracker, minecraft);
             return;
         }
 
         invalidateHudCache();
         extractUncached(graphics, deltaTracker, minecraft);
+        if (!(minecraft.gui.screen() instanceof ChatScreen)) extractLiveHud(graphics, deltaTracker, minecraft);
     }
 
     private static void extractUncached(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker,
@@ -431,6 +522,9 @@ public final class HudOverlay {
         if (blurRequired) BlurSnapshot.setRadiusPixels(maximumBlur * 1.5F);
         PhazeCanvas canvas = new PhazeCanvas(graphics);
         beginHudEditor(graphics, minecraft);
+        if (PhazeRuntime.enabled("bossbar_tweaker") && bossBarBounds != null) {
+            CURRENT_HUD_BOUNDS.add(bossBarBounds);
+        }
 
         textHud(canvas, graphics, "fps_hud", fpsText(minecraft));
         textHud(canvas, graphics, "cps_hud", cpsText());
@@ -442,6 +536,8 @@ public final class HudOverlay {
         textHud(canvas, graphics, "ping_hud", pingText(minecraft));
         textHud(canvas, graphics, "session_time_hud", sessionText());
         timeHud(canvas, graphics);
+        killstreak(canvas, graphics, minecraft);
+        packDisplay(canvas, graphics, minecraft);
         textHud(canvas, graphics, "tps_hud", String.format(Locale.ROOT, "TPS: %.1f", tps));
         textHud(canvas, graphics, "combo_counter_hud", comboText());
         serverAddressHud(canvas, graphics, minecraft);
@@ -456,20 +552,35 @@ public final class HudOverlay {
         armor(canvas, graphics, minecraft);
         inventory(canvas, graphics, minecraft);
         consumables(canvas, graphics, minecraft);
-        keystrokes(canvas, graphics, minecraft);
-        saturation(canvas, graphics, minecraft);
-        playerModel(canvas, graphics, minecraft);
-        cooldowns(canvas, graphics, minecraft, deltaTracker);
         scoreboard(canvas, graphics, minecraft);
-        betterF3(canvas, graphics, minecraft);
-        announcements(canvas, graphics);
-        hotbarUtilityHighlights(canvas, graphics, minecraft);
         if (ClientModuleHooks.zoomActive() && PhazeRuntime.bool("zoom", "Show Current Zoom")) {
             String zoom = ClientModuleHooks.formattedZoomLevel();
             float width = canvas.boldWidth(zoom, 6.0F);
             canvas.bold(zoom, 6.0F, (graphics.guiWidth() - width) * .5F, graphics.guiHeight() - 46.0F, TEXT);
         }
+        if (minecraft.gui.screen() instanceof ChatScreen) extractLiveHud(graphics, deltaTracker, minecraft);
         finishHudEditor(graphics, minecraft);
+    }
+
+    /** Continuous animations and vanilla-slot overlays must not inherit the text refresh cap. */
+    private static void extractLiveHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, Minecraft minecraft) {
+        PhazeCanvas canvas = new PhazeCanvas(graphics);
+        int staticBounds = CURRENT_HUD_BOUNDS.size();
+        direction(canvas, graphics, minecraft);
+        keystrokes(canvas, graphics, minecraft);
+        saturation(canvas, graphics, minecraft);
+        playerModel(canvas, graphics, minecraft);
+        paperDoll(graphics, minecraft);
+        cooldowns(canvas, graphics, minecraft, deltaTracker);
+        hotbarUtilityHighlights(canvas, graphics, minecraft);
+        announcements(canvas, graphics);
+        if (minecraft.gui.screen() instanceof ChatScreen) return;
+        for (int index = staticBounds; index < CURRENT_HUD_BOUNDS.size(); index++) {
+            HudBounds bounds = CURRENT_HUD_BOUNDS.get(index);
+            LAST_HUD_BOUNDS.removeIf(previous -> previous.moduleId().equals(bounds.moduleId()));
+            LAST_HUD_BOUNDS.add(bounds);
+        }
+        CURRENT_HUD_BOUNDS.subList(staticBounds, CURRENT_HUD_BOUNDS.size()).clear();
     }
 
     private static void replayHudCache(GuiGraphicsExtractor graphics) {
@@ -486,11 +597,206 @@ public final class HudOverlay {
         cachedHudWorld = null;
         cachedHudWidth = cachedHudHeight = -1;
         cachedHudAt = 0L;
+        cachedHudRevision = cachedPackRevision = -1;
+    }
+
+    @FunctionalInterface
+    public interface BossBarDrawer {
+        void extract(GuiGraphicsExtractor graphics, int x, int y, BossEvent event);
+    }
+
+    /** Uses the vanilla bar extractor so resource-pack sprites and notches are preserved. */
+    public static void extractBossBars(GuiGraphicsExtractor graphics, Collection<LerpingBossEvent> events,
+                                       BossBarDrawer drawer) {
+        Minecraft minecraft = Minecraft.getInstance();
+        boolean editing = minecraft.gui.screen() instanceof ChatScreen;
+        if (events.isEmpty() && !editing) {
+            bossBarBounds = null;
+            return;
+        }
+        boolean health = PhazeRuntime.bool("bossbar_tweaker", "Render Health");
+        boolean text = PhazeRuntime.bool("bossbar_tweaker", "Render Text");
+        int maxRows = Math.max(1, (graphics.guiHeight() / 3 - 12 + 18) / 19);
+        int rows = Math.min(Math.max(1, events.size()), maxRows);
+        float width = 182.0F;
+        if (text) {
+            for (LerpingBossEvent event : events) {
+                width = Math.max(width, (minecraft.font.width(event.getName()) + 3) & ~1);
+            }
+        }
+        float height = (rows - 1) * 19.0F + (text ? health ? 14 : 9 : 5);
+        PhazeRuntime.HudPlacement placement = PhazeRuntime.hud("bossbar_tweaker");
+        float scale = hudScale(placement.scale());
+        boolean automatic = placement.xRatio() <= .001F && placement.yRatio() <= .001F;
+        float x = automatic ? (graphics.guiWidth() - width * scale) * .5F
+                : position(placement.xRatio(), graphics.guiWidth(), width * scale);
+        float y = automatic ? text ? 3.0F : 12.0F
+                : position(placement.yRatio(), graphics.guiHeight(), height * scale);
+        bossBarBounds = new HudBounds("bossbar_tweaker", x, y, width * scale, height * scale, width);
+        graphics.nextStratum();
+        graphics.pose().pushMatrix();
+        try {
+            graphics.pose().translate(x, y);
+            graphics.pose().scale(scale, scale);
+            if (events.isEmpty()) {
+                LerpingBossEvent preview = new LerpingBossEvent(new java.util.UUID(0, 0),
+                        Component.literal("Boss Bar"), .75F, BossEvent.BossBarColor.PURPLE,
+                        BossEvent.BossBarOverlay.PROGRESS, false, false, false);
+                extractBossRow(graphics, minecraft, drawer, preview, width, 0, health, text);
+            } else {
+                int index = 0;
+                for (LerpingBossEvent event : events) {
+                    extractBossRow(graphics, minecraft, drawer, event, width, index * 19, health, text);
+                    if (++index == rows) break;
+                }
+            }
+        } finally {
+            graphics.pose().popMatrix();
+        }
+    }
+
+    private static void extractBossRow(GuiGraphicsExtractor graphics, Minecraft minecraft,
+                                       BossBarDrawer drawer, BossEvent event, float width, int y,
+                                       boolean health, boolean text) {
+        if (health) drawer.extract(graphics, Math.round((width - 182.0F) * .5F), y + (text ? 9 : 0), event);
+        if (text) graphics.text(minecraft.font, event.getName(),
+                Math.round((width - minecraft.font.width(event.getName())) * .5F), y, -1, true);
+    }
+
+    public static int bossBarFillColor() {
+        if (!PhazeRuntime.text("bossbar_tweaker", "Mode").equalsIgnoreCase("Rainbow")) {
+            bossRainbowAt = 0L;
+            return PhazeRuntime.color("bossbar_tweaker", "Fill Color", 0xFFAA55FF) | 0xFF000000;
+        }
+        long now = System.nanoTime();
+        float speed = Mth.clamp((float)PhazeRuntime.number("bossbar_tweaker", "Rainbow Speed"), .1F, 1.0F);
+        float cycle = speed <= .5F ? Mth.lerp((speed - .1F) / .4F, 20.0F, 5.0F)
+                : Mth.lerp((speed - .5F) / .5F, 5.0F, 1.0F);
+        if (bossRainbowAt != 0L) bossRainbowHue = (float)((bossRainbowHue
+                + Math.max(0L, now - bossRainbowAt) / (1_000_000_000.0 * cycle)) % 1.0);
+        bossRainbowAt = now;
+        return 0xFF000000 | Mth.hsvToRgb(bossRainbowHue, 1.0F, 1.0F);
+    }
+
+    private static void killstreak(PhazeCanvas canvas, GuiGraphicsExtractor graphics, Minecraft minecraft) {
+        if (!PhazeRuntime.enabled("killstreak_hud")) return;
+        String text = "Streak: " + CombatFeedbackRuntime.killStreak();
+        int width = minecraft.font.width(text) + 8;
+        int x = (int)PhazeRuntime.number("killstreak_hud", "X Offset");
+        int y = (int)PhazeRuntime.number("killstreak_hud", "Y Offset");
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        background(canvas, "killstreak_hud", width, 14);
+        graphics.text(minecraft.font, text, 4, 3, -1, PhazeRuntime.bool("killstreak_hud", "Text Shadow"));
+        graphics.pose().popMatrix();
+    }
+
+    private static void packDisplay(PhazeCanvas canvas, GuiGraphicsExtractor graphics, Minecraft minecraft) {
+        if (!PhazeRuntime.enabled("pack_display_hud")) return;
+        boolean icon = PhazeRuntime.bool("pack_display_hud", "Показывать иконку пака");
+        List<Component> description = PhazeRuntime.bool("pack_display_hud", "Показывать описание")
+                ? PackDisplayCache.description() : List.of();
+        int textWidth = minecraft.font.width(PackDisplayCache.title());
+        for (Component line : description) textWidth = Math.max(textWidth, minecraft.font.width(line));
+        float textX = (icon ? 28 : 0) + 4.0F;
+        float width = textX + textWidth + 4.0F;
+        float height = Math.max(icon ? 28.0F : 20.0F, description.isEmpty() ? 20.0F : 14 + description.size() * 8 + 3);
+        PhazeRuntime.HudPlacement placement = PhazeRuntime.hud("pack_display_hud");
+        float scale = hudScale(placement.scale());
+        float x = position(placement.xRatio(), graphics.guiWidth(), width * scale);
+        float y = position(placement.yRatio(), graphics.guiHeight(), height * scale);
+        registerHudBounds("pack_display_hud", x, y, width * scale, height * scale, width);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().scale(scale, scale);
+        background(canvas, "pack_display_hud", width, height);
+        if (icon) canvas.texture(PackDisplayCache.icon(), (28 - PackDisplayCache.iconWidth()) * .5F,
+                (28 - PackDisplayCache.iconHeight()) * .5F, PackDisplayCache.iconWidth(), PackDisplayCache.iconHeight(),
+                0, 0, 1, 1);
+        boolean shadow = PhazeRuntime.bool("pack_display_hud", "Text Shadow");
+        int color = textColor("pack_display_hud");
+        graphics.text(minecraft.font, PackDisplayCache.title(), Math.round(textX),
+                description.isEmpty() ? Math.round((height - 8) * .5F) : 3, color, shadow);
+        for (int index = 0; index < description.size(); index++) {
+            graphics.text(minecraft.font, description.get(index), Math.round(textX), 14 + index * 8, color, shadow);
+        }
+        graphics.pose().popMatrix();
+    }
+
+    private static void direction(PhazeCanvas canvas, GuiGraphicsExtractor graphics, Minecraft minecraft) {
+        if (!PhazeRuntime.enabled("direction_hud")) return;
+        long now = System.nanoTime();
+        float dt = directionFrame == 0L ? 1.0F / 60.0F
+                : Mth.clamp((now - directionFrame) / 1_000_000_000.0F, 0.0F, .1F);
+        directionFrame = now;
+        float target = (minecraft.player.getYRot() % 360.0F + 360.0F) % 360.0F;
+        if (Float.isNaN(directionYaw)) directionYaw = target;
+        float smoothness = Mth.clamp((float)PhazeRuntime.number("direction_hud", "Smoothness"), 1, 20);
+        directionYaw = (directionYaw + Mth.wrapDegrees(target - directionYaw)
+                * Mth.clamp(dt * smoothness * 6.0F, 0, 1) + 360.0F) % 360.0F;
+        float width = Mth.clamp((float)PhazeRuntime.number("direction_hud", "HUD Length"), 180, 420);
+        float height = 52.0F;
+        PhazeRuntime.HudPlacement placement = PhazeRuntime.hud("direction_hud");
+        float scale = hudScale(placement.scale());
+        float x = position(placement.xRatio(), graphics.guiWidth(), width * scale);
+        float y = position(placement.yRatio(), graphics.guiHeight(), height * scale);
+        registerHudBounds("direction_hud", x, y, width * scale, height * scale, width);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().scale(scale, scale);
+        background(canvas, "direction_hud", width, height);
+        graphics.fill(8, 28, Math.round(width - 8), 29, 0x1EFFFFFF);
+        float degreesPerPixel = 90.0F / Math.max(64.0F, width - 16.0F);
+        boolean intermediate = PhazeRuntime.bool("direction_hud", "Show Intermediate");
+        boolean shadow = PhazeRuntime.bool("direction_hud", "Text Shadow");
+        for (int degrees = 0; degrees < 360; degrees += 15) {
+            float markX = width * .5F + Mth.wrapDegrees(degrees - directionYaw) / degreesPerPixel;
+            if (markX < 8 || markX > width - 8) continue;
+            int centerAlpha = Math.round(255 * directionEdgeFade(markX, width));
+            if (centerAlpha <= 4) continue;
+            String label = switch (degrees) {
+                case 0 -> "S";
+                case 45 -> intermediate ? "SE" : "";
+                case 90 -> "W";
+                case 135 -> intermediate ? "SW" : "";
+                case 180 -> "N";
+                case 225 -> intermediate ? "NW" : "";
+                case 270 -> "E";
+                case 315 -> intermediate ? "NE" : "";
+                default -> Integer.toString(degrees);
+            };
+            int tickAlpha = Math.round((label.isEmpty() ? 130 : 210) * centerAlpha / 255.0F);
+            graphics.fill(Math.round(markX), label.isEmpty() ? 17 : 14,
+                    Math.round(markX) + 1, label.isEmpty() ? 26 : 28, alpha(-1, tickAlpha));
+            if (label.isEmpty()) continue;
+            int textWidth = minecraft.font.width(label);
+            float left = markX - textWidth * .5F;
+            int labelAlpha = Math.min(centerAlpha, Math.round(255 * Math.min(
+                    directionEdgeFade(left + 1, width), directionEdgeFade(left + textWidth - 1, width))));
+            if (labelAlpha > 4) graphics.text(minecraft.font, label, Math.round(left), 30,
+                    alpha(hudTextColor(), labelAlpha), shadow);
+        }
+        if (PhazeRuntime.bool("direction_hud", "Show Degree Number")) {
+            String degree = Integer.toString(Math.round(directionYaw));
+            graphics.text(minecraft.font, degree, Math.round((width - minecraft.font.width(degree)) * .5F),
+                    1, hudTextColor(), shadow);
+            canvas.texture(Identifier.fromNamespaceAndPath("phaze", "textures/down_triangle.png"),
+                    width * .5F - 9, 11, 18, 18, 0, 0, 1, 1);
+        }
+        graphics.pose().popMatrix();
+    }
+
+    private static float directionEdgeFade(float x, float width) {
+        float fadeWidth = Math.max(18, width * .16F);
+        float left = Mth.clamp((x - 4) / fadeWidth, 0, 1);
+        float right = Mth.clamp((width - 4 - x) / fadeWidth, 0, 1);
+        return left * left * (3 - 2 * left) * right * right * (3 - 2 * right);
     }
 
     private static void hotbarUtilityHighlights(PhazeCanvas canvas, GuiGraphicsExtractor graphics, Minecraft minecraft) {
-        float startX = graphics.guiWidth() * .5F - 90.0F;
-        float y = graphics.guiHeight() - 20.0F;
+        if (minecraft.player.isSpectator()) return;
+        float startX = graphics.guiWidth() / 2 - 88.0F;
+        float y = graphics.guiHeight() - 19.0F;
         for (int slot = 0; slot < 9; slot++) {
             int color = InventoryModuleOverlay.color(minecraft.player.getInventory().getItem(slot));
             if ((color >>> 24) != 0) canvas.roundedRect(startX + slot * 20.0F, y, 16.0F, 16.0F, 1.0F, .5F, color);
@@ -593,18 +899,19 @@ public final class HudOverlay {
             }
         }
 
+        boolean textShadow = PhazeRuntime.bool("scoreboard_hud", "Text Shadow");
         if (showTitle) {
             var title = displayedObjective.getDisplayName();
             graphics.text(minecraft.font, title,
-                    Math.round((baseWidth - minecraft.font.width(title)) * .5F), 1, -1, false);
+                    Math.round((baseWidth - minecraft.font.width(title)) * .5F), 1, -1, textShadow);
         }
         for (int i = 0; i < lines.size(); i++) {
             ScoreLine line = lines.get(i);
             int rowY = Math.round(topInset + i * 9.0F);
-            graphics.text(minecraft.font, line.name(), 2, rowY, -1, false);
+            graphics.text(minecraft.font, line.name(), 2, rowY, -1, textShadow);
             if (line.scoreWidth() > 0) {
                 graphics.text(minecraft.font, line.score(),
-                        Math.round(baseWidth - 2.0F - line.scoreWidth()), rowY, -1, false);
+                        Math.round(baseWidth - 2.0F - line.scoreWidth()), rowY, -1, textShadow);
             }
         }
         graphics.pose().popMatrix();
@@ -728,26 +1035,33 @@ public final class HudOverlay {
     }
 
     private static void cooldowns(PhazeCanvas canvas, GuiGraphicsExtractor graphics, Minecraft minecraft,
-                                  DeltaTracker deltaTracker) {
-        if (!PhazeRuntime.enabled("cooldowns")) return;
+                                   DeltaTracker deltaTracker) {
+        if (!PhazeRuntime.enabled("cooldowns") || minecraft.player.isSpectator()) return;
         Inventory inventory = minecraft.player.getInventory();
         float partial = deltaTracker.getGameTimeDeltaPartialTick(false);
         for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = inventory.getItem(slot);
-            if (stack.isEmpty()) continue;
-            var cooldowns = minecraft.player.getCooldowns();
-            float remainingTicks = CooldownTracker.remainingTicks(cooldowns, stack, partial);
-            if (remainingTicks <= 0.0F) continue;
-            float progress = cooldowns.getCooldownPercent(stack, partial);
-            String value = PhazeRuntime.bool("cooldowns", "Show Decimals")
-                    ? String.format(Locale.ROOT, "%.1f", remainingTicks / 20.0F)
-                    : Integer.toString(Math.max(1, Math.round(remainingTicks / 20.0F)));
-            int color = !PhazeRuntime.bool("cooldowns", "Color By Cooldown") ? TEXT
-                    : progress > .75F ? 0xFFFF5555 : progress > .25F ? 0xFFFFAA00 : 0xFF55FF55;
-            float center = graphics.guiWidth() * .5F - 90.0F + slot * 20.0F + 8.0F;
-            canvas.bold(value, 5.5F, center - canvas.boldWidth(value, 5.5F) * .5F,
-                    graphics.guiHeight() - 31.0F, color);
+            cooldownNumber(graphics, minecraft, stack, partial, graphics.guiWidth() / 2 - 80 + slot * 20);
         }
+        ItemStack offhand = minecraft.player.getOffhandItem();
+        boolean left = minecraft.player.getMainArm().getOpposite() == net.minecraft.world.entity.HumanoidArm.LEFT;
+        cooldownNumber(graphics, minecraft, offhand, partial, graphics.guiWidth() / 2 + (left ? -109 : 109));
+    }
+
+    private static void cooldownNumber(GuiGraphicsExtractor graphics, Minecraft minecraft,
+                                        ItemStack stack, float partial, int center) {
+        if (stack.isEmpty()) return;
+        var cooldowns = minecraft.player.getCooldowns();
+        float remainingTicks = CooldownTracker.remainingTicks(cooldowns, stack, partial);
+        if (remainingTicks <= 0) return;
+        float progress = cooldowns.getCooldownPercent(stack, partial);
+        String value = PhazeRuntime.bool("cooldowns", "Show Decimals")
+                ? String.format(Locale.ROOT, "%.1f", remainingTicks / 20)
+                : Integer.toString(Math.max(1, Math.round(remainingTicks / 20)));
+        int color = !PhazeRuntime.bool("cooldowns", "Color By Cooldown") ? -1
+                : progress > .75F ? 0xFFFF5555 : progress > .25F ? 0xFFFFAA00 : 0xFF55FF55;
+        graphics.text(minecraft.font, value, center - minecraft.font.width(value) / 2,
+                graphics.guiHeight() - 18, color, PhazeRuntime.bool("cooldowns", "Text Shadow"));
     }
 
     private static void betterF3(PhazeCanvas canvas, GuiGraphicsExtractor graphics, Minecraft minecraft) {
@@ -1172,7 +1486,8 @@ public final class HudOverlay {
     private static String breakTime(Minecraft minecraft, BlockState state, BlockPos pos) {
         if (minecraft.player.isCreative()) return "Instant";
         float hardness = state.getDestroySpeed(minecraft.level, pos);
-        if (hardness <= 0.0F) return "Instant";
+        if (hardness < 0.0F) return "Never";
+        if (hardness == 0.0F) return "Instant";
         float speed = minecraft.player.getDestroySpeed(state);
         if (speed <= 0.0F) return "Never";
         int divider = minecraft.player.hasCorrectToolForDrops(state) ? 30 : 100;
@@ -1218,7 +1533,7 @@ public final class HudOverlay {
         float textY = (height - lines.size() * lineHeight) * .5F + 1.0F;
         for (int i = 0; i < lines.size(); i++) {
             graphics.text(minecraft.font, lines.get(i), Math.round(textX), Math.round(textY + i * lineHeight),
-                    textColor("waila_hud"), true);
+                    textColor("waila_hud"), PhazeRuntime.bool("waila_hud", "Text Shadow"));
         }
         graphics.pose().popMatrix();
     }
@@ -1583,6 +1898,7 @@ public final class HudOverlay {
 
     private static void saturation(PhazeCanvas canvas, GuiGraphicsExtractor graphics, Minecraft minecraft) {
         if (!PhazeRuntime.enabled("saturation")) return;
+        if (minecraft.gameMode == null || !minecraft.gameMode.canHurtPlayer()) return;
         float level = Mth.clamp(minecraft.player.getFoodData().getSaturationLevel(), 0.0F, 20.0F);
         if (level <= 0.0F || minecraft.player.isSpectator()) return;
         int right = graphics.guiWidth() / 2 + 91;
@@ -1602,6 +1918,7 @@ public final class HudOverlay {
                         9, 9, 256, 256);
             } else {
                 int y = top - 10;
+                if (amount < .5F) continue;
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, empty, x, y, 9, 9);
                 if (amount >= 1.0F) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, full, x, y, 9, 9);
                 else if (amount >= .5F) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, half, x, y, 9, 9);
@@ -1618,7 +1935,7 @@ public final class HudOverlay {
         int x = Math.round(position(placement.xRatio(), graphics.guiWidth(), width));
         int y = Math.round(position(placement.yRatio(), graphics.guiHeight(), height));
         registerHudBounds("player_model_hud", x, y, width, height, 60.0F);
-        float size = 30.0F * scale;
+        float size = (float)Math.max(1, PhazeRuntime.number("player_model_hud", "Model Size")) * scale;
         float centerX = x + width * .5F;
         String mode = PhazeRuntime.text("player_model_hud", "Mode");
         Quaternionf body = new Quaternionf().rotateZ((float)Math.PI);
@@ -1665,6 +1982,17 @@ public final class HudOverlay {
                 body, head, x, y, width, height);
     }
 
+    private static void paperDoll(GuiGraphicsExtractor graphics, Minecraft minecraft) {
+        if (!PaperDollRenderer.visible(minecraft)) return;
+        PhazeRuntime.HudPlacement placement = PhazeRuntime.hud("paper_doll");
+        float scale = Mth.clamp(placement.scale(), .25F, 8.0F);
+        float width = 50 * scale, height = 60 * scale;
+        float x = position(placement.xRatio(), graphics.guiWidth(), width);
+        float y = position(placement.yRatio(), graphics.guiHeight(), height);
+        registerHudBounds("paper_doll", x, y, width, height, 50);
+        PaperDollRenderer.extract(graphics, minecraft, x, y, width, height, scale);
+    }
+
     private static void drawItems(PhazeCanvas canvas, GuiGraphicsExtractor graphics, String moduleId,
                                   List<ItemStack> stacks, int columns, int rows, boolean counts) {
         if (stacks.isEmpty()) return;
@@ -1704,7 +2032,6 @@ public final class HudOverlay {
 
     private static void textHud(PhazeCanvas canvas, GuiGraphicsExtractor graphics, String moduleId, String text) {
         if (!PhazeRuntime.enabled(moduleId) || text == null || text.isBlank()) return;
-        if (!PhazeRuntime.bool(moduleId, "Background") && PhazeRuntime.bool(moduleId, "Show Brackets")) text = '[' + text + ']';
         drawCard(canvas, graphics, moduleId, List.of(text), textColor(moduleId));
     }
 
@@ -1730,8 +2057,10 @@ public final class HudOverlay {
     }
 
     private static CardGeometry drawCard(PhazeCanvas canvas, GuiGraphicsExtractor graphics, String moduleId,
-                                         List<String> lines, int color) {
+                                          List<String> lines, int color) {
         if (lines.isEmpty()) return null;
+        if (lines.size() == 1 && !PhazeRuntime.bool(moduleId, "Background")
+                && PhazeRuntime.bool(moduleId, "Show Brackets")) lines = List.of('[' + lines.getFirst() + ']');
         Minecraft minecraft = Minecraft.getInstance();
         PhazeRuntime.HudPlacement placement = PhazeRuntime.hud(moduleId);
         float scale = hudScale(placement.scale());
@@ -1764,6 +2093,7 @@ public final class HudOverlay {
     public static void close() {
         invalidateHudCache();
         ServerIconCache.release();
+        PackDisplayCache.release();
     }
 
     private static float cardWidth(String moduleId, List<String> lines, float textWidth) {
@@ -1846,7 +2176,7 @@ public final class HudOverlay {
                 "day_counter_hud", "fps_hud", "inventory_hud", "keystrokes_hud", "memory_hud", "movement_speed_hud",
                 "ping_hud", "potion_hud", "reach_hud", "server_address_hud",
                 "session_time_hud", "sprint_hud", "time_hud", "tps_hud", "waila_hud", "health_indicator",
-                "scoreboard_hud"};
+                "scoreboard_hud", "direction_hud", "pack_display_hud", "killstreak_hud"};
         for (String id : modules) {
             if (PhazeRuntime.enabled(id) && PhazeRuntime.bool(id, "Background")) {
                 maximum = Math.max(maximum, (float)PhazeRuntime.number(id, "Background Blur Radius"));
@@ -1959,6 +2289,28 @@ public final class HudOverlay {
         };
     }
 
+    /** The nametag slider is linearly mapped onto the source's 30% alpha cap. */
+    public static int nametagBackgroundColor() {
+        String module = "nametag_hud";
+        if (!PhazeRuntime.bool(module, "Background")) return 0;
+        String preset = PhazeRuntime.text(module, "Background Preset");
+        if (preset.equalsIgnoreCase("Vanilla")) return 0x4D000000;
+        int opacity = (int)Math.round(Mth.clamp(PhazeRuntime.number(module, "Background Opacity"), 0, 100) * 2.55);
+        int color;
+        if (preset.equalsIgnoreCase("Gradient")) {
+            int first = PhazeRuntime.color(module, "Gradient Start Color", 0xFF1B4965);
+            int second = PhazeRuntime.color(module, "Gradient End Color", 0xFF5FA8D3);
+            color = gradientSample(first, second, PhazeRuntime.text(module, "Gradient Direction"),
+                    .5F, .5F, gradientPhase(module), PhazeRuntime.number(module, "Gradient Speed") > 0);
+        } else if (preset.equalsIgnoreCase("Custom Color")) {
+            color = PhazeRuntime.color(module, "Custom Background Color", 0xFF203447);
+        } else {
+            color = adjustBrightness(presetColor(preset),
+                    (float)PhazeRuntime.number(module, "Color Brightness") / 100.0F);
+        }
+        return alpha(color, Math.round(opacity * .30F));
+    }
+
     private static void beginHudEditor(GuiGraphicsExtractor graphics, Minecraft minecraft) {
         CURRENT_HUD_BOUNDS.clear();
         boolean editing = minecraft.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen;
@@ -1985,7 +2337,8 @@ public final class HudOverlay {
             } else if (resizingHud) {
                 float delta = ((editorMouseX - editorStartMouseX) + (editorMouseY - editorStartMouseY)) * .5F;
                 float basis = Math.max(60.0F, bounds.baseWidth());
-                float newScale = Mth.clamp(editorStartScale + delta * .9F / (basis * 2.0F), .5F, 8.0F);
+                float newScale = Mth.clamp(editorStartScale + delta * .9F / (basis * 2.0F),
+                        editedHud.equals("paper_doll") ? .25F : .5F, 8.0F);
                 PhazeRuntime.HudPlacement old = PhazeRuntime.hud(editedHud);
                 PhazeRuntime.setHud(editedHud, old.xRatio(), old.yRatio(), newScale);
             } else {

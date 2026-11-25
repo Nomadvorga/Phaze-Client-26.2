@@ -30,7 +30,7 @@ public final class ConfigProfileService {
     private static final Path LEGACY_ACTIVE_FILE = FabricLoader.getInstance().getGameDir().resolve("Phaze")
             .resolve("files").resolve("current_config.json");
     private static volatile String active = "default";
-    private static String lastSnapshot;
+    private static int lastRevision = -1;
     private static long pendingSince;
     private static boolean initialized;
 
@@ -80,20 +80,20 @@ public final class ConfigProfileService {
             if (name.isEmpty() || !profileExists(name)) name = "default";
             active = name;
             load(name);
-            lastSnapshot = snapshotString();
+            lastRevision = PhazeRuntime.revision();
             initialized = true;
         } catch (Exception ignored) {
             initialized = true;
-            lastSnapshot = snapshotString();
+            lastRevision = PhazeRuntime.revision();
         }
     }
 
     /** Debounced persistence for the currently selected profile. */
     public static synchronized void tick() {
         if (!initialized) return;
-        String current = snapshotString();
-        if (!current.equals(lastSnapshot)) {
-            lastSnapshot = current;
+        int current = PhazeRuntime.revision();
+        if (current != lastRevision) {
+            lastRevision = current;
             pendingSince = System.nanoTime();
         }
         if (pendingSince != 0L && System.nanoTime() - pendingSince >= 500_000_000L) {
@@ -107,7 +107,7 @@ public final class ConfigProfileService {
     public static synchronized void saveActive() {
         initialize();
         if (writeProfile(active, PhazeRuntime.snapshot())) {
-            lastSnapshot = snapshotString();
+            lastRevision = PhazeRuntime.revision();
             pendingSince = 0L;
             writeActiveName();
         }
@@ -121,7 +121,7 @@ public final class ConfigProfileService {
             Files.createDirectories(LEGACY_DIRECTORY);
             if (!writeProfile(name, PhazeRuntime.snapshot())) return false;
             active = name;
-            lastSnapshot = snapshotString();
+            lastRevision = PhazeRuntime.revision();
             pendingSince = 0L;
             writeActiveName();
             return true;
@@ -146,7 +146,7 @@ public final class ConfigProfileService {
             if (root == null) return false;
             PhazeRuntime.applySnapshot(LegacyConfigCodec.toSnapshot(root));
             active = name;
-            lastSnapshot = snapshotString();
+            lastRevision = PhazeRuntime.revision();
             pendingSince = 0L;
             writeActiveName();
             return true;
@@ -182,7 +182,7 @@ public final class ConfigProfileService {
                     active = "default";
                     PhazeRuntime.applySnapshot(new JsonObject());
                     writeProfile(active, PhazeRuntime.snapshot());
-                    lastSnapshot = snapshotString();
+                    lastRevision = PhazeRuntime.revision();
                     pendingSince = 0L;
                 }
             }
@@ -253,10 +253,6 @@ public final class ConfigProfileService {
     private static String safeName(String raw) {
         if (raw == null) return "";
         return raw.trim().replaceAll("[^a-zA-Z0-9._-]+", "-").replaceAll("^-+|-+$", "");
-    }
-
-    private static String snapshotString() {
-        return GSON.toJson(PhazeRuntime.snapshot());
     }
 
     private static boolean writeSnapshot(Path target, JsonObject snapshot) {

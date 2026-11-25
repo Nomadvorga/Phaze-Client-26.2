@@ -21,13 +21,23 @@ public final class FreeLookRuntime {
     public static void tick(Minecraft minecraft) {
         if (minecraft.player == null || !PhazeRuntime.enabled("freelook")) {
             deactivate(minecraft);
+            keyWasDown = false;
+            perspectiveWasDown = false;
             return;
         }
         int key = (int)Math.round(PhazeRuntime.number("freelook", "Keybind"));
         boolean keyDown = BindKeyUtil.down(minecraft, key);
+        boolean debugDown = GLFW.glfwGetKey(minecraft.getWindow().handle(), GLFW.GLFW_KEY_F3) == GLFW.GLFW_PRESS;
+        if (debugDown || minecraft.gui.screen() != null) {
+            // Consume UI/debug presses so closing a screen or releasing F3
+            // cannot turn the same held key into a gameplay activation.
+            keyWasDown = keyDown;
+            if (PhazeRuntime.bool("freelook", "Hold") && !keyDown) deactivate(minecraft);
+            return;
+        }
         boolean hold = PhazeRuntime.bool("freelook", "Hold");
         if (hold) {
-            if (keyDown && !active) activate(minecraft);
+            if (keyDown && !keyWasDown && !active) activate(minecraft);
             else if (!keyDown && active) deactivate(minecraft);
         } else if (keyDown && !keyWasDown) {
             if (active) deactivate(minecraft); else activate(minecraft);
@@ -35,7 +45,8 @@ public final class FreeLookRuntime {
         keyWasDown = keyDown;
 
         boolean perspectiveDown = minecraft.options.keyTogglePerspective.isDown();
-        if (active && perspectiveDown && !perspectiveWasDown) deactivate(minecraft);
+        if (active && ((perspectiveDown && !perspectiveWasDown)
+                || minecraft.options.getCameraType() != CameraType.THIRD_PERSON_BACK)) deactivate(minecraft);
         perspectiveWasDown = perspectiveDown;
         if (active) {
             minecraft.player.setYRot(anchorYaw);

@@ -25,7 +25,10 @@ abstract class ChatLineBackgroundAnimationMixin {
         float dx = ClientModuleHooks.chatOffsetX();
         float dy = ClientModuleHooks.chatOffsetY();
         graphics.updatePose(matrix -> matrix.translate(dx, dy));
-        original.call(graphics, x1, y1, x2, y2, color);
-        graphics.updatePose(matrix -> matrix.translate(-dx, -dy));
+        try {
+            original.call(graphics, x1, y1, x2, y2, color);
+        } finally {
+            graphics.updatePose(matrix -> matrix.translate(-dx, -dy));
+        }
     }
 }

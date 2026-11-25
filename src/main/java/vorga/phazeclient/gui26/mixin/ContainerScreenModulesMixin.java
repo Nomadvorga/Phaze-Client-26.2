@@ -3,6 +3,7 @@ package vorga.phazeclient.gui26.mixin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
@@ -35,7 +36,8 @@ abstract class ContainerScreenModulesMixin<T extends AbstractContainerMenu> {
     @Shadow protected Slot hoveredSlot;
     @Shadow protected abstract void slotClicked(Slot slot, int slotId, int mouseButton, ContainerInput input);
     private long phaze$lastScrolledSlotAt;
-    private int phaze$lastScrolledSlot = -1;
+    private final java.util.Set<Integer> phaze$transferredSlots = new java.util.HashSet<>();
+    private boolean phaze$shiftDragActive;
     private static final Identifier PHAZE_SHULKER_PANEL =
             Identifier.fromNamespaceAndPath("phaze", "shulker_box_tooltip");
     private static final Identifier PHAZE_SLOT_BACK =
@@ -59,22 +61,27 @@ abstract class ContainerScreenModulesMixin<T extends AbstractContainerMenu> {
             if ((color >>> 24) == 0) continue;
             canvas.roundedRect(leftPos + slot.x, topPos + slot.y, 16.0F, 16.0F, 1.0F, .5F, color);
         }
-        phaze$shulkerPreview(graphics, mouseX, mouseY, canvas);
+        phaze$tryTransfer(mouseX, mouseY);
     }
 
-    private void phaze$shulkerPreview(GuiGraphicsExtractor graphics, int mouseX, int mouseY, PhazeCanvas canvas) {
-        if (!PhazeRuntime.enabled("shulker_preview") || hoveredSlot == null || !hoveredSlot.hasItem()) return;
+    @Inject(method = "extractTooltip", at = @At("HEAD"), cancellable = true)
+    private void phaze$shulkerTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
+        if (phaze$shulkerPreview(graphics, mouseX, mouseY)) ci.cancel();
+    }
+
+    private boolean phaze$shulkerPreview(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        if (!PhazeRuntime.enabled("shulker_preview") || hoveredSlot == null || !hoveredSlot.hasItem()) return false;
         var stack = hoveredSlot.getItem();
         if (!(stack.getItem() instanceof BlockItem blockItem)
-                || !(blockItem.getBlock() instanceof ShulkerBoxBlock)) return;
+                || !(blockItem.getBlock() instanceof ShulkerBoxBlock)) return false;
         boolean visible = PhazeRuntime.bool("shulker_preview", "Always Show");
         if (!visible) {
             int key = (int)Math.round(PhazeRuntime.number("shulker_preview", "Show Bind"));
             visible = BindKeyUtil.down(Minecraft.getInstance(), key);
         }
-        if (!visible) return;
+        if (!visible) return false;
         ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
-        if (contents == null) return;
+        if (contents == null) return false;
         final int width = 176;
         final int height = 68;
         int x = mouseX + 14;
@@ -140,31 +147,73 @@ abstract class ContainerScreenModulesMixin<T extends AbstractContainerMenu> {
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PHAZE_SLOT_FRONT,
                         itemX - 4, itemY - 4, 24, 24);
         }
+        return true;
+    }
+
+    @Inject(method = "mouseClicked", at = @At("HEAD"))
+    private void phaze$beginItemScroller(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+        if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return;
+        phaze$shiftDragActive = PhazeRuntime.enabled("item_scroller") && phaze$shiftDown();
+        phaze$transferredSlots.clear();
+        phaze$lastScrolledSlotAt = 0L;
     }
 
     @Inject(method = "mouseDragged", at = @At("HEAD"), cancellable = true)
     private void phaze$itemScroller(MouseButtonEvent event, double dragX, double dragY,
                                     CallbackInfoReturnable<Boolean> cir) {
         if (!PhazeRuntime.enabled("item_scroller") || event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return;
-        Minecraft minecraft = Minecraft.getInstance();
-        long window = minecraft.getWindow().handle();
-        boolean shift = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
-                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
-        if (!shift || hoveredSlot == null || !hoveredSlot.hasItem()) return;
-        long now = System.nanoTime();
-        long delay = Math.max(5L, Math.round(PhazeRuntime.number("item_scroller", "Delay (ms)")));
-        if (hoveredSlot.index == phaze$lastScrolledSlot || now - phaze$lastScrolledSlotAt < delay * 1_000_000L) {
-            cir.setReturnValue(true);
-            return;
+        if (!phaze$shiftDown() || (Object)this instanceof CreativeModeInventoryScreen) return;
+        if (!phaze$shiftDragActive) {
+            phaze$shiftDragActive = true;
+            phaze$transferredSlots.clear();
+            phaze$lastScrolledSlotAt = 0L;
         }
-        phaze$lastScrolledSlot = hoveredSlot.index;
-        phaze$lastScrolledSlotAt = now;
-        slotClicked(hoveredSlot, hoveredSlot.index, 0, ContainerInput.QUICK_MOVE);
-        cir.setReturnValue(true);
+        int steps = Math.max(1, (int)Math.ceil(Math.hypot(dragX, dragY) / 4.0));
+        for (int i = 0; i <= steps; i++) {
+            double t = i / (double)steps;
+            if (phaze$tryTransfer(event.x() - dragX + dragX * t, event.y() - dragY + dragY * t)) {
+                cir.setReturnValue(true);
+                return;
+            }
+        }
     }
 
     @Inject(method = "mouseReleased", at = @At("HEAD"))
     private void phaze$resetItemScroller(MouseButtonEvent event, CallbackInfoReturnable<Boolean> cir) {
-        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) phaze$lastScrolledSlot = -1;
+        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            phaze$shiftDragActive = false;
+            phaze$transferredSlots.clear();
+        }
+    }
+
+    private static boolean phaze$shiftDown() {
+        long window = Minecraft.getInstance().getWindow().handle();
+        return GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+    }
+
+    private boolean phaze$tryTransfer(double mouseX, double mouseY) {
+        if (!PhazeRuntime.enabled("item_scroller") || (Object)this instanceof CreativeModeInventoryScreen) return false;
+        long window = Minecraft.getInstance().getWindow().handle();
+        if (GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) != GLFW.GLFW_PRESS) {
+            phaze$shiftDragActive = false;
+            phaze$transferredSlots.clear();
+            return false;
+        }
+        if (!phaze$shiftDragActive || !phaze$shiftDown()) return false;
+        long now = System.nanoTime();
+        long delay = Math.max(5L, Math.min(50L, Math.round(PhazeRuntime.number("item_scroller", "Delay (ms)"))));
+        if (now - phaze$lastScrolledSlotAt < delay * 1_000_000L) return false;
+        for (Slot slot : menu.slots) {
+            if (!slot.isActive() || !slot.hasItem() || phaze$transferredSlots.contains(slot.index)) continue;
+            double x = mouseX - leftPos - slot.x;
+            double y = mouseY - topPos - slot.y;
+            if (x < -1.0 || x >= 17.0 || y < -1.0 || y >= 17.0) continue;
+            phaze$transferredSlots.add(slot.index);
+            phaze$lastScrolledSlotAt = now;
+            slotClicked(slot, slot.index, 0, ContainerInput.QUICK_MOVE);
+            return true;
+        }
+        return false;
     }
 }

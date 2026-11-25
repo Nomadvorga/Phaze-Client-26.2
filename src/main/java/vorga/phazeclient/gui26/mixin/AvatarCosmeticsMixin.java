@@ -17,6 +17,7 @@ import vorga.phazeclient.gui26.PhazeRuntime;
 import vorga.phazeclient.gui26.cosmetics.CosmeticsRenderer;
 import vorga.phazeclient.gui26.cosmetics.PreviewMarker;
 import vorga.phazeclient.gui26.cosmetics.RecordingBufferSource;
+import vorga.phazeclient.gui26.cosmetics.ThreeDSkinsRenderer;
 import vorga.phazeclient.gui26.cosmetics.bridge.PhazePulseRenderer;
 
 /**
@@ -48,6 +49,11 @@ abstract class AvatarCosmeticsMixin {
                                        SubmitNodeCollector collector, CameraRenderState camera,
                                        CallbackInfo ci) {
         if (!(renderState instanceof AvatarRenderState state)) return;
+        if (model instanceof PlayerModel playerModel && PhazeRuntime.enabled("three_d_skins")) {
+            RecordingBufferSource skinBuffers = new RecordingBufferSource();
+            ThreeDSkinsRenderer.submit(playerModel, state, poseStack, skinBuffers);
+            if (!skinBuffers.isEmpty()) skinBuffers.flush(collector);
+        }
         if (!PhazeRuntime.globalBoolean("cosmetics", true)) return;
         PreviewMarker marker = renderState instanceof PreviewMarker value ? value : null;
         String preview = marker == null ? null : marker.phaze$previewSelection();

@@ -14,4 +14,9 @@ abstract class ItemCooldownMixin {
     private void phaze$rememberDuration(Identifier group, int ticks, CallbackInfo ci) {
         CooldownTracker.started((ItemCooldowns)(Object)this, group, ticks);
     }
+
+    @Inject(method = "onCooldownEnded", at = @At("HEAD"))
+    private void phaze$forgetDuration(Identifier group, CallbackInfo ci) {
+        CooldownTracker.ended((ItemCooldowns)(Object)this, group);
+    }
 }

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "phaze_port_smoke",
+  "version": "1.0",
+  "name": "Phaze 26.2 Port Verification",
+  "environment": "client",
+  "entrypoints": { "client": ["vorga.phazeclient.gui26.PortSmokeClient"] },
+  "depends": { "phazeclient": "*" }
+}

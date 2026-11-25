@@ -1,1 +1,461 @@
-{"themes|Theme":["Lunar Blue","Mocha Gold","Rose Quartz","Emerald Frost","Arctic Mint","Crimson Silk","Solar Ember","Midnight Bloom","Desert Mirage","Sapphire Steel","Velvet Plum","Frosted Peach","Moss Smoke","Polar Night","Snow","Obsidian","Nebula","Coral","Jade","Sunset","Violet","Ocean"],"themes|Language":["English","Russian"],"armor_hud|Background Preset":["Vanilla","Lunar Blue","Mocha Gold","Rose Quartz","Emerald Frost","Arctic Mint","Crimson Silk","Solar Ember","Midnight Bloom","Desert Mirage","Sapphire Steel","Velvet Plum","Frosted Peach","Moss Smoke","Polar Night","Snow","Obsidian","Nebula","Coral","Jade","Sunset","Violet","Ocean","Custom Color","Gradient"],"armor_hud|Gradient Direction":["Left to Right","Right to Left","Top to Bottom","Bottom to Top","Diagonal Down","Diagonal Up","Pulse"],"armor_hud|Durability Mode":["Units","Percent"],"consumable|Layout":["Line","Column","Table"],"memory_hud|Display Mode":["Percentage","Megabytes","Gigabytes"],"movement_speed_hud|Round To":["Nearest","1 Decimal","2 Decimals","3 Decimals"],"player_model_hud|Mode":["Follow Mouse","Auto Rotate","Static"],"session_time_hud|Display Option":["12h 34m 56s","123.456s","12:34:56","12:34","12:34:56.789"],"animations|Tab Animation":["Scale","Slide+Scale"],"animations|Tab Open Interpolation":["Default","Linear","Smooth","Fast","Balanced","Back","Overshoot","Elastic","Bounce","Ease Out","Spring","Decelerate"],"animations|Tab Close Interpolation":["Default","Linear","Smooth","Fast","Balanced","Back","Overshoot","Elastic","Bounce","Ease Out","Spring","Decelerate"],"animations|Message Animation Type":["Up","Left"],"animations|Left Slide Interpolation":["Default","Linear","Smooth","Fast","Balanced","Back","Overshoot","Elastic","Bounce","Ease Out","Spring","Decelerate"],"animations|F5 Interpolation":["Default","Linear","Smooth","Fast","Balanced","Back","Overshoot","Elastic","Bounce","Ease Out","Spring","Decelerate"],"aspect_ratio|Aspect Preset":["16:9","5:4","4:3","21:9"],"auto_gg|Message":["gg","GG"],"autoswap|Swap Type":["Sphere -> Totem","Sphere -> Talisman","Talisman -> Totem","Talisman -> Talisman","Sphere -> Sphere"],"block_overlay|Style":["Outline","Filled"],"chunk_animator|Animation Type":["Top","Bottom","Side","Scale"],"chunk_animator|Side":["North","South","East","West"],"chunk_animator|Easing":["Default","Linear","Smooth","Fast","Balanced","Back","Overshoot","Elastic","Bounce","Ease Out","Spring","Decelerate"],"chunk_animator|Fade Style":["Fog Mix"],"custom_fog|Color Mode":["Custom","Theme"],"death_coords|Output Mode":["Chat","Clipboard","Both"],"death_coords|Format":["Long","Short"],"discord_rpc|Elapsed Time":["Session","World","Off"],"ft_helper|Color Preset":["Black","Lunar Blue","Mocha Gold","Rose Quartz","Emerald Frost","Arctic Mint","Crimson Silk","Solar Ember","Midnight Bloom","Desert Mirage","Sapphire Steel","Velvet Plum","Frosted Peach","Moss Smoke","Polar Night","Snow","Obsidian","Nebula","Coral","Jade","Sunset","Violet","Ocean"],"hit_range|Render Mode":["Line","Thick","Filled"],"holyworld_helper|Color Preset":["Black","Lunar Blue","Mocha Gold","Rose Quartz","Emerald Frost","Arctic Mint","Crimson Silk","Solar Ember","Midnight Bloom","Desert Mirage","Sapphire Steel","Velvet Plum","Frosted Peach","Moss Smoke","Polar Night","Snow","Obsidian","Nebula","Coral","Jade","Sunset","Violet","Ocean"],"mouseclicker|Hand":["Left","Right"],"no_fluid|Mode":["Water","Lava","Both"],"predictions|Marker Style":["Sphere","Circle"],"predictions|Color Preset":["Black","Lunar Blue","Mocha Gold","Rose Quartz","Emerald Frost","Arctic Mint","Crimson Silk","Solar Ember","Midnight Bloom","Desert Mirage","Sapphire Steel","Velvet Plum","Frosted Peach","Moss Smoke","Polar Night","Snow","Obsidian","Nebula","Coral","Jade","Sunset","Violet","Ocean"],"predictions|Entity Color Preset":["Default","Black","Lunar Blue","Mocha Gold","Rose Quartz","Emerald Frost","Arctic Mint","Crimson Silk","Solar Ember","Midnight Bloom","Desert Mirage","Sapphire Steel","Velvet Plum","Frosted Peach","Moss Smoke","Polar Night","Snow","Obsidian","Nebula","Coral","Jade","Sunset","Violet","Ocean"],"saturation|Style":["Yellow Bar","Second Hunger Bar"],"sky_customizer|Mode":["Tint","Replace","Gradient"],"translator|Target Language":["Russian","English","Ukrainian","Belarusian","Spanish","French","German","Italian","Portuguese","Polish","Turkish","Chinese","Japanese","Korean","Arabic","Hindi","Vietnamese","Indonesian"],"translator|Source Language":["Russian","English","Ukrainian","Belarusian","Spanish","French","German","Italian","Portuguese","Polish","Turkish","Chinese","Japanese","Korean","Arabic","Hindi","Vietnamese","Indonesian"],"translator|Provider":["Google","Apify"],"trap_timer|Trap Type":["Normal","Dragon"],"weather_changer|Weather Type":["Clear","Rain","Thunder","Snow"],"zoom|Zoom In Interpolation":["Default","Linear","Smooth","Fast","Balanced","Ease Out"],"zoom|Zoom Out Interpolation":["Default","Linear","Smooth","Fast","Balanced","Ease Out"]}
+{
+  "themes|Theme": [
+    "Lunar Blue",
+    "Mocha Gold",
+    "Rose Quartz",
+    "Emerald Frost",
+    "Arctic Mint",
+    "Crimson Silk",
+    "Solar Ember",
+    "Midnight Bloom",
+    "Desert Mirage",
+    "Sapphire Steel",
+    "Velvet Plum",
+    "Frosted Peach",
+    "Moss Smoke",
+    "Polar Night",
+    "Snow",
+    "Obsidian",
+    "Nebula",
+    "Coral",
+    "Jade",
+    "Sunset",
+    "Violet",
+    "Ocean"
+  ],
+  "themes|Language": [
+    "English",
+    "Russian"
+  ],
+  "armor_hud|Background Preset": [
+    "Vanilla",
+    "Lunar Blue",
+    "Mocha Gold",
+    "Rose Quartz",
+    "Emerald Frost",
+    "Arctic Mint",
+    "Crimson Silk",
+    "Solar Ember",
+    "Midnight Bloom",
+    "Desert Mirage",
+    "Sapphire Steel",
+    "Velvet Plum",
+    "Frosted Peach",
+    "Moss Smoke",
+    "Polar Night",
+    "Snow",
+    "Obsidian",
+    "Nebula",
+    "Coral",
+    "Jade",
+    "Sunset",
+    "Violet",
+    "Ocean",
+    "Custom Color",
+    "Gradient"
+  ],
+  "armor_hud|Gradient Direction": [
+    "Left to Right",
+    "Right to Left",
+    "Top to Bottom",
+    "Bottom to Top",
+    "Diagonal Down",
+    "Diagonal Up",
+    "Pulse"
+  ],
+  "armor_hud|Durability Mode": [
+    "Units",
+    "Percent"
+  ],
+  "consumable|Layout": [
+    "Line",
+    "Column",
+    "Table"
+  ],
+  "memory_hud|Display Mode": [
+    "Percentage",
+    "Megabytes",
+    "Gigabytes"
+  ],
+  "movement_speed_hud|Round To": [
+    "Nearest",
+    "1 Decimal",
+    "2 Decimals",
+    "3 Decimals"
+  ],
+  "player_model_hud|Mode": [
+    "Follow Mouse",
+    "Auto Rotate",
+    "Static"
+  ],
+  "session_time_hud|Display Option": [
+    "12h 34m 56s",
+    "123.456s",
+    "12:34:56",
+    "12:34",
+    "12:34:56.789"
+  ],
+  "animations|Tab Animation": [
+    "Scale",
+    "Slide+Scale"
+  ],
+  "animations|Tab Open Interpolation": [
+    "Default",
+    "Linear",
+    "Smooth",
+    "Fast",
+    "Balanced",
+    "Back",
+    "Overshoot",
+    "Elastic",
+    "Bounce",
+    "Ease Out",
+    "Spring",
+    "Decelerate"
+  ],
+  "animations|Tab Close Interpolation": [
+    "Default",
+    "Linear",
+    "Smooth",
+    "Fast",
+    "Balanced",
+    "Back",
+    "Overshoot",
+    "Elastic",
+    "Bounce",
+    "Ease Out",
+    "Spring",
+    "Decelerate"
+  ],
+  "animations|Message Animation Type": [
+    "Up",
+    "Left"
+  ],
+  "animations|Left Slide Interpolation": [
+    "Default",
+    "Linear",
+    "Smooth",
+    "Fast",
+    "Balanced",
+    "Back",
+    "Overshoot",
+    "Elastic",
+    "Bounce",
+    "Ease Out",
+    "Spring",
+    "Decelerate"
+  ],
+  "animations|F5 Interpolation": [
+    "Default",
+    "Linear",
+    "Smooth",
+    "Fast",
+    "Balanced",
+    "Back",
+    "Overshoot",
+    "Elastic",
+    "Bounce",
+    "Ease Out",
+    "Spring",
+    "Decelerate"
+  ],
+  "aspect_ratio|Aspect Preset": [
+    "16:9",
+    "5:4",
+    "4:3",
+    "21:9"
+  ],
+  "auto_gg|Message": [
+    "gg",
+    "GG"
+  ],
+  "autoswap|Swap Type": [
+    "Sphere -> Totem",
+    "Sphere -> Talisman",
+    "Talisman -> Totem",
+    "Talisman -> Talisman",
+    "Sphere -> Sphere"
+  ],
+  "block_overlay|Style": [
+    "Outline",
+    "Filled"
+  ],
+  "chunk_animator|Animation Type": [
+    "Top",
+    "Bottom",
+    "Side",
+    "Scale"
+  ],
+  "chunk_animator|Side": [
+    "North",
+    "South",
+    "East",
+    "West"
+  ],
+  "chunk_animator|Easing": [
+    "Default",
+    "Linear",
+    "Smooth",
+    "Fast",
+    "Balanced",
+    "Back",
+    "Overshoot",
+    "Elastic",
+    "Bounce",
+    "Ease Out",
+    "Spring",
+    "Decelerate"
+  ],
+  "chunk_animator|Fade Style": [
+    "Fog Mix"
+  ],
+  "custom_fog|Color Mode": [
+    "Custom",
+    "Theme"
+  ],
+  "death_coords|Output Mode": [
+    "Chat",
+    "Clipboard",
+    "Both"
+  ],
+  "death_coords|Format": [
+    "Long",
+    "Short"
+  ],
+  "discord_rpc|Elapsed Time": [
+    "Session",
+    "World",
+    "Off"
+  ],
+  "ft_helper|Color Preset": [
+    "Black",
+    "Lunar Blue",
+    "Mocha Gold",
+    "Rose Quartz",
+    "Emerald Frost",
+    "Arctic Mint",
+    "Crimson Silk",
+    "Solar Ember",
+    "Midnight Bloom",
+    "Desert Mirage",
+    "Sapphire Steel",
+    "Velvet Plum",
+    "Frosted Peach",
+    "Moss Smoke",
+    "Polar Night",
+    "Snow",
+    "Obsidian",
+    "Nebula",
+    "Coral",
+    "Jade",
+    "Sunset",
+    "Violet",
+    "Ocean"
+  ],
+  "hit_range|Render Mode": [
+    "Line",
+    "Thick",
+    "Filled"
+  ],
+  "holyworld_helper|Color Preset": [
+    "Black",
+    "Lunar Blue",
+    "Mocha Gold",
+    "Rose Quartz",
+    "Emerald Frost",
+    "Arctic Mint",
+    "Crimson Silk",
+    "Solar Ember",
+    "Midnight Bloom",
+    "Desert Mirage",
+    "Sapphire Steel",
+    "Velvet Plum",
+    "Frosted Peach",
+    "Moss Smoke",
+    "Polar Night",
+    "Snow",
+    "Obsidian",
+    "Nebula",
+    "Coral",
+    "Jade",
+    "Sunset",
+    "Violet",
+    "Ocean"
+  ],
+  "mouseclicker|Hand": [
+    "Left",
+    "Right"
+  ],
+  "no_fluid|Mode": [
+    "Water",
+    "Lava",
+    "Both"
+  ],
+  "predictions|Marker Style": [
+    "Sphere",
+    "Circle"
+  ],
+  "predictions|Color Preset": [
+    "Black",
+    "Lunar Blue",
+    "Mocha Gold",
+    "Rose Quartz",
+    "Emerald Frost",
+    "Arctic Mint",
+    "Crimson Silk",
+    "Solar Ember",
+    "Midnight Bloom",
+    "Desert Mirage",
+    "Sapphire Steel",
+    "Velvet Plum",
+    "Frosted Peach",
+    "Moss Smoke",
+    "Polar Night",
+    "Snow",
+    "Obsidian",
+    "Nebula",
+    "Coral",
+    "Jade",
+    "Sunset",
+    "Violet",
+    "Ocean"
+  ],
+  "predictions|Entity Color Preset": [
+    "Default",
+    "Black",
+    "Lunar Blue",
+    "Mocha Gold",
+    "Rose Quartz",
+    "Emerald Frost",
+    "Arctic Mint",
+    "Crimson Silk",
+    "Solar Ember",
+    "Midnight Bloom",
+    "Desert Mirage",
+    "Sapphire Steel",
+    "Velvet Plum",
+    "Frosted Peach",
+    "Moss Smoke",
+    "Polar Night",
+    "Snow",
+    "Obsidian",
+    "Nebula",
+    "Coral",
+    "Jade",
+    "Sunset",
+    "Violet",
+    "Ocean"
+  ],
+  "saturation|Style": [
+    "Yellow Bar",
+    "Second Hunger Bar"
+  ],
+  "sky_customizer|Mode": [
+    "Tint",
+    "Replace",
+    "Gradient"
+  ],
+  "translator|Target Language": [
+    "Russian",
+    "English",
+    "Ukrainian",
+    "Belarusian",
+    "Spanish",
+    "French",
+    "German",
+    "Italian",
+    "Portuguese",
+    "Polish",
+    "Turkish",
+    "Chinese",
+    "Japanese",
+    "Korean",
+    "Arabic",
+    "Hindi",
+    "Vietnamese",
+    "Indonesian"
+  ],
+  "translator|Source Language": [
+    "Russian",
+    "English",
+    "Ukrainian",
+    "Belarusian",
+    "Spanish",
+    "French",
+    "German",
+    "Italian",
+    "Portuguese",
+    "Polish",
+    "Turkish",
+    "Chinese",
+    "Japanese",
+    "Korean",
+    "Arabic",
+    "Hindi",
+    "Vietnamese",
+    "Indonesian"
+  ],
+  "translator|Provider": [
+    "Google",
+    "Apify"
+  ],
+  "trap_timer|Trap Type": [
+    "Normal",
+    "Dragon"
+  ],
+  "weather_changer|Weather Type": [
+    "Clear",
+    "Rain",
+    "Thunder",
+    "Snow"
+  ],
+  "zoom|Zoom In Interpolation": [
+    "Default",
+    "Linear",
+    "Smooth",
+    "Fast",
+    "Balanced",
+    "Ease Out"
+  ],
+  "zoom|Zoom Out Interpolation": [
+    "Default",
+    "Linear",
+    "Smooth",
+    "Fast",
+    "Balanced",
+    "Ease Out"
+  ],
+  "tnt_countdown|Time Format": [
+    "0.0s",
+    "0.00s",
+    "Ticks"
+  ],
+  "kill_sounds|Sound": [
+    "Laser",
+    "Ding",
+    "Destroy",
+    "Hit",
+    "Pop",
+    "Crunch",
+    "Pling",
+    "Bell",
+    "Orb XP",
+    "Level Up",
+    "Anvil"
+  ],
+  "glint_colorizer|Mode": [
+    "Custom",
+    "Rainbow",
+    "Turquoise",
+    "Golden",
+    "Ruby"
+  ],
+  "pack_display_hud|Порядок паков": [
+    "Первый",
+    "Последний"
+  ],
+  "bossbar_tweaker|Mode": [
+    "Custom",
+    "Rainbow"
+  ]
+}

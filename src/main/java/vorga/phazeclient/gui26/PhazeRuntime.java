@@ -29,6 +29,9 @@ public final class PhazeRuntime {
     private static final RuntimeValueMap VALUES = new RuntimeValueMap();
     private static final Map<String, Integer> MODULE_INDEX = new HashMap<>();
     private static final Map<String, LegacyModuleCatalog.SettingInfo> SETTINGS = new HashMap<>();
+    private static final Map<String, LegacyModuleCatalog.SettingInfo> SETTINGS_BY_ID = new HashMap<>();
+    private static final Map<String, Integer> BINDS = new HashMap<>();
+    private static final boolean[] BIND_DOWN = new boolean[MODULES.length];
     private static final Map<String, HudPlacement> HUD = new HashMap<>();
     private static final Map<String, Object> GLOBAL = new HashMap<>();
     private static boolean loading;
@@ -43,11 +46,14 @@ public final class PhazeRuntime {
             LegacyModuleCatalog.ModuleInfo module = MODULES[i];
             MODULE_INDEX.put(module.id(), i);
             ENABLED[i] = module.enabledByDefault();
+            BINDS.put(module.id(), 0);
             HUD.put(module.id(), new HudPlacement(module.hudXRatio(), module.hudYRatio(), module.hudScale()));
             for (LegacyModuleCatalog.SettingInfo setting : module.settings()) {
                 SETTINGS.put(key(module.id(), setting.qualifiedName()), setting);
+                SETTINGS_BY_ID.put(setting.id(), setting);
                 for (LegacyModuleCatalog.SettingInfo child : setting.children()) {
                     SETTINGS.put(key(module.id(), child.qualifiedName()), child);
+                    SETTINGS_BY_ID.put(child.id(), child);
                 }
             }
         }
@@ -175,6 +181,26 @@ public final class PhazeRuntime {
         ConfigProfileService.tick();
     }
 
+    public static int moduleKey(String moduleId) {
+        return BINDS.getOrDefault(moduleId, 0);
+    }
+
+    public static void setModuleKey(String moduleId, int key) {
+        if (!MODULE_INDEX.containsKey(moduleId)) return;
+        if (Objects.equals(BINDS.put(moduleId, key), key)) return;
+        markDirty();
+    }
+
+    public static void tickBinds(net.minecraft.client.Minecraft minecraft) {
+        boolean inGame = minecraft.player != null && minecraft.gui.screen() == null;
+        for (int index = 0; index < MODULES.length; index++) {
+            int key = moduleKey(MODULES[index].id());
+            boolean down = key > 0 && BindKeyUtil.down(minecraft, key);
+            if (inGame && down && !BIND_DOWN[index]) setEnabled(index, !ENABLED[index]);
+            BIND_DOWN[index] = down;
+        }
+    }
+
     public static void save() {
         if (!dirty && Files.exists(CONFIG)) return;
         try {
@@ -208,6 +234,9 @@ public final class PhazeRuntime {
         JsonObject enabled = new JsonObject();
         for (int i = 0; i < MODULES.length; i++) enabled.addProperty(MODULES[i].id(), ENABLED[i]);
         root.add("enabled", enabled);
+        JsonObject binds = new JsonObject();
+        BINDS.forEach(binds::addProperty);
+        root.add("binds", binds);
         JsonObject values = new JsonObject();
         VALUES.forEach((id, value) -> addPrimitive(values, id, value));
         root.add("values", values);
@@ -239,32 +268,50 @@ public final class PhazeRuntime {
             for (int i = 0; i < MODULES.length; i++) {
                 LegacyModuleCatalog.ModuleInfo module = MODULES[i];
                 ENABLED[i] = module.enabledByDefault();
+                BINDS.put(module.id(), 0);
                 HUD.put(module.id(), new HudPlacement(module.hudXRatio(), module.hudYRatio(), module.hudScale()));
             }
             JsonObject enabled = object(root, "enabled");
             for (int i = 0; i < MODULES.length; i++) {
                 String id = MODULES[i].id();
-                if (enabled.has(id)) ENABLED[i] = enabled.get(id).getAsBoolean();
+                if (enabled.has(id)) {
+                    try { ENABLED[i] = enabled.get(id).getAsBoolean(); }
+                    catch (RuntimeException ignored) { }
+                }
             }
             JsonObject values = object(root, "values");
+            JsonObject binds = object(root, "binds");
+            for (var entry : binds.entrySet()) {
+                if (MODULE_INDEX.containsKey(entry.getKey())) {
+                    try { BINDS.put(entry.getKey(), entry.getValue().getAsInt()); }
+                    catch (RuntimeException ignored) { }
+                }
+            }
             for (var entry : values.entrySet()) {
                 LegacyModuleCatalog.SettingInfo setting = settingById(entry.getKey());
-                if (setting != null) VALUES.put(entry.getKey(), decode(entry.getValue(), setting.defaultValue()));
+                if (setting != null) {
+                    try { VALUES.put(entry.getKey(), decode(entry.getValue(), setting.defaultValue())); }
+                    catch (RuntimeException ignored) { }
+                }
             }
             JsonObject global = object(root, "global");
             for (var entry : global.entrySet()) {
                 Object fallback = GLOBAL.get(entry.getKey());
-                if (fallback != null) GLOBAL.put(entry.getKey(), decode(entry.getValue(), fallback));
+                if (fallback != null) {
+                    try { GLOBAL.put(entry.getKey(), decode(entry.getValue(), fallback)); }
+                    catch (RuntimeException ignored) { }
+                }
             }
             JsonObject hud = object(root, "hud");
             for (var entry : hud.entrySet()) {
                 if (!HUD.containsKey(entry.getKey()) || !entry.getValue().isJsonObject()) continue;
                 JsonObject value = entry.getValue().getAsJsonObject();
                 HudPlacement old = HUD.get(entry.getKey());
-                HUD.put(entry.getKey(), new HudPlacement(
+                try { HUD.put(entry.getKey(), new HudPlacement(
                         value.has("x") ? clamp01(value.get("x").getAsFloat()) : old.xRatio(),
                         value.has("y") ? clamp01(value.get("y").getAsFloat()) : old.yRatio(),
                         value.has("scale") ? Math.max(.25F, Math.min(8F, value.get("scale").getAsFloat())) : old.scale()));
+                } catch (RuntimeException ignored) { }
             }
         } finally {
             loading = false;
@@ -291,20 +338,15 @@ public final class PhazeRuntime {
     }
 
     private static LegacyModuleCatalog.SettingInfo settingById(String id) {
-        for (LegacyModuleCatalog.ModuleInfo module : MODULES) {
-            for (LegacyModuleCatalog.SettingInfo setting : module.settings()) {
-                if (setting.id().equals(id)) return setting;
-                for (LegacyModuleCatalog.SettingInfo child : setting.children()) {
-                    if (child.id().equals(id)) return child;
-                }
-            }
-        }
-        return null;
+        return SETTINGS_BY_ID.get(id);
     }
 
     private static Object decode(JsonElement value, Object fallback) {
         if (fallback instanceof Boolean) return value.getAsBoolean();
-        if (fallback instanceof Number) return value.getAsDouble();
+        if (fallback instanceof Number) {
+            double result = value.getAsDouble();
+            return Double.isFinite(result) ? result : fallback;
+        }
         return value.getAsString();
     }
 

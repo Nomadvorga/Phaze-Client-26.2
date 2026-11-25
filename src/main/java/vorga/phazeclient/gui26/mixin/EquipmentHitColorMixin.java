@@ -14,6 +14,6 @@ abstract class EquipmentHitColorMixin {
                     target = "Lnet/minecraft/client/renderer/OrderedSubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/TextureAtlasSprite;ILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V"),
             index = 5)
     private int phaze$armorHurtOverlay(int vanillaOverlay) {
-        return HitColorContext.active() ? HitColorContext.overlay() : OverlayTexture.NO_OVERLAY;
+        return HitColorContext.active() ? HitColorContext.overlay() : vanillaOverlay;
     }
 }

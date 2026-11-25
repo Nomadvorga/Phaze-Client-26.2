@@ -39,6 +39,14 @@ public final class GameplayAutomationRuntime {
     private static boolean respawnCommandPending;
     private static int eatingSlot = -1;
     private static int eatingPrevious = -1;
+    private static int eatingSource = -1;
+    private static Item eatingItem;
+    private static int eatingCount;
+    private static int eatingHunger;
+    private static boolean eatingStartedUsing;
+    private static long eatingStartedAt;
+    private static long eatingNextUse;
+    private static long eatingNextBite;
     private static final int POTION_REFRESH_TICKS = 200;
     private static final long POTION_TIMEOUT_MS = 4_000L;
     private static final long POTION_RETRY_MS = 250L;
@@ -197,42 +205,96 @@ public final class GameplayAutomationRuntime {
     }
 
     private static void autoEat(Minecraft minecraft) {
-        if (!PhazeRuntime.enabled("auto_eat")) {
+        if (!PhazeRuntime.enabled("auto_eat") || minecraft.gameMode == null) {
             finishEat(minecraft);
-            return;
-        }
-        int threshold = (int)Math.round(PhazeRuntime.number("auto_eat", "Hunger Threshold"));
-        if (minecraft.player.getFoodData().getFoodLevel() > threshold) {
-            if (eatingSlot >= 0 && !minecraft.player.isUsingItem()) finishEat(minecraft);
             return;
         }
         if (PhazeRuntime.bool("auto_eat", "Use /feed Command")) {
             finishEat(minecraft);
-            if (minecraft.getConnection() != null && System.currentTimeMillis() - lastFeed > 2_000L) {
+            int threshold = (int)Math.round(PhazeRuntime.number("auto_eat", "Hunger Threshold"));
+            if (minecraft.gui.screen() == null && minecraft.player.getFoodData().getFoodLevel() <= threshold
+                    && minecraft.getConnection() != null && System.currentTimeMillis() - lastFeed > 2_000L) {
                 minecraft.getConnection().sendCommand("feed");
                 lastFeed = System.currentTimeMillis();
             }
             return;
         }
-        if (minecraft.gui.screen() != null && eatingSlot < 0) return;
-        if (eatingSlot < 0) {
-            int found = findHotbar(minecraft, stack -> stack.get(DataComponents.FOOD) != null);
-            if (found < 0) return;
-            eatingPrevious = minecraft.player.getInventory().getSelectedSlot();
-            eatingSlot = found;
-            minecraft.player.getInventory().setSelectedSlot(found);
+        if (eatingSlot >= 0) {
+            tickEating(minecraft);
+            return;
+        }
+        if (minecraft.gui.screen() != null || minecraft.player.isUsingItem()
+                || potionState != PotionDrinkState.IDLE || swapStage != 0
+                || System.currentTimeMillis() < eatingNextBite) return;
+        int threshold = (int)Math.round(PhazeRuntime.number("auto_eat", "Hunger Threshold"));
+        if (minecraft.player.getFoodData().getFoodLevel() > threshold) return;
+        Inventory inventory = minecraft.player.getInventory();
+        int selected = inventory.getSelectedSlot();
+        Predicate<ItemStack> food = stack -> !stack.isEmpty() && stack.get(DataComponents.FOOD) != null;
+        int found = food.test(inventory.getItem(selected)) ? selected : findInventory(minecraft, food);
+        if (found < 0) return;
+        eatingSlot = eatingPrevious = selected;
+        eatingSource = found == selected ? -1 : found < 9 ? found + 36 : found;
+        if (eatingSource >= 0) {
+            minecraft.gameMode.handleContainerInput(minecraft.player.inventoryMenu.containerId, eatingSource,
+                    eatingSlot, ContainerInput.SWAP, minecraft.player);
+        }
+        ItemStack held = inventory.getItem(selected);
+        if (!food.test(held)) { finishEat(minecraft); return; }
+        eatingItem = held.getItem();
+        eatingCount = held.getCount();
+        eatingHunger = minecraft.player.getFoodData().getFoodLevel();
+        eatingStartedUsing = false;
+        eatingStartedAt = System.currentTimeMillis();
+        eatingNextUse = eatingStartedAt + 50L;
+    }
+
+    private static void tickEating(Minecraft minecraft) {
+        long now = System.currentTimeMillis();
+        if (minecraft.player.getInventory().getSelectedSlot() != eatingSlot) {
+            finishEat(minecraft);
+            return;
+        }
+        ItemStack held = minecraft.player.getInventory().getItem(eatingSlot);
+        if (minecraft.player.getFoodData().getFoodLevel() > eatingHunger || held.isEmpty()
+                || held.getItem() != eatingItem || held.getCount() < eatingCount
+                || held.get(DataComponents.FOOD) == null || now - eatingStartedAt >= 10_000L) {
+            finishEat(minecraft);
+            return;
         }
         minecraft.options.keyUse.setDown(true);
-        if (!minecraft.player.isUsingItem() && eatingSlot >= 0)
+        if (minecraft.player.isUsingItem()) {
+            eatingStartedUsing = true;
+        } else if (eatingStartedUsing) {
+            eatingStartedUsing = false;
+            eatingNextUse = now + 250L;
+        } else if (now >= eatingNextUse) {
             minecraft.gameMode.useItem(minecraft.player, InteractionHand.MAIN_HAND);
-        if (minecraft.player.getFoodData().getFoodLevel() >= 20) finishEat(minecraft);
+            eatingStartedUsing = minecraft.player.isUsingItem();
+            eatingNextUse = now + 250L;
+        }
+    }
+
+    public static boolean isAutoEating() {
+        return PhazeRuntime.enabled("auto_eat") && eatingSlot >= 0;
     }
 
     private static void finishEat(Minecraft minecraft) {
         if (eatingSlot < 0) return;
+        int activeSlot = eatingSlot;
+        eatingSlot = -1;
         minecraft.options.keyUse.setDown(false);
-        if (eatingPrevious >= 0 && minecraft.player != null) minecraft.player.getInventory().setSelectedSlot(eatingPrevious);
+        if (minecraft.player != null && minecraft.gameMode != null) {
+            if (minecraft.player.isUsingItem()) minecraft.gameMode.releaseUsingItem(minecraft.player);
+            if (eatingSource >= 0) minecraft.gameMode.handleContainerInput(
+                    minecraft.player.inventoryMenu.containerId, eatingSource, activeSlot, ContainerInput.SWAP, minecraft.player);
+        }
         eatingSlot = eatingPrevious = -1;
+        eatingSource = -1;
+        eatingItem = null;
+        eatingStartedUsing = false;
+        eatingStartedAt = eatingNextUse = 0L;
+        eatingNextBite = System.currentTimeMillis() + 500L;
     }
 
     private static void autoPotion(Minecraft minecraft) {
@@ -248,7 +310,7 @@ public final class GameplayAutomationRuntime {
         }
 
         long now = System.currentTimeMillis();
-        if (now < potionNextAttempt || minecraft.player.isUsingItem()) return;
+        if (now < potionNextAttempt || minecraft.player.isUsingItem() || eatingSlot >= 0 || swapStage != 0) return;
 
         Holder<MobEffect> needed = null;
         if (PhazeRuntime.bool("autopotion", "Invisibility") && needsEffect(minecraft, MobEffects.INVISIBILITY))
@@ -441,7 +503,7 @@ public final class GameplayAutomationRuntime {
     }
 
     private static void beginAutoSwap(Minecraft minecraft) {
-        if (swapStage != 0) return;
+        if (swapStage != 0 || eatingSlot >= 0 || potionState != PotionDrinkState.IDLE) return;
         String rule = PhazeRuntime.text("autoswap", "Swap Type");
         String offhandName = cleanName(minecraft.player.getOffhandItem());
         Predicate<ItemStack> target = autoSwapTarget(rule, offhandName);
@@ -496,7 +558,8 @@ public final class GameplayAutomationRuntime {
 
     private static void beginElytraSwap(Minecraft minecraft) {
         long now = System.currentTimeMillis();
-        if (swapStage != 0 || now - lastElytraSwap < 200L) return;
+        if (swapStage != 0 || eatingSlot >= 0 || potionState != PotionDrinkState.IDLE
+                || now - lastElytraSwap < 200L) return;
         boolean wearingElytra = minecraft.player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA);
         int index = findInventory(minecraft, wearingElytra
                 ? stack -> !stack.is(Items.ELYTRA) && stack.get(DataComponents.EQUIPPABLE) != null
@@ -611,14 +674,18 @@ public final class GameplayAutomationRuntime {
 
     private static void releaseControlledKeys(Minecraft minecraft) {
         if (minecraft.options != null) {
-            minecraft.options.keyUse.setDown(false);
-            minecraft.options.keyShift.setDown(false);
+            if (potionState != PotionDrinkState.IDLE || eatingSlot >= 0) minecraft.options.keyUse.setDown(false);
+            if (sneakUntil != 0L) minecraft.options.keyShift.setDown(false);
         }
     }
 
     private static void resetTransient() {
         KEY_STATE.clear();
         eatingSlot = eatingPrevious = -1;
+        eatingSource = -1;
+        eatingItem = null;
+        eatingStartedUsing = false;
+        eatingStartedAt = eatingNextUse = eatingNextBite = 0L;
         potionState = PotionDrinkState.IDLE;
         activePotionEffect = null;
         potionOriginalSlot = potionActiveHotbar = potionSourceScreenSlot = -1;

@@ -23,17 +23,18 @@ import vorga.phazeclient.gui26.TextModuleRuntime;
 @Mixin(ChatComponent.class)
 abstract class ChatModulesMixin {
     @Shadow @Final private java.util.List<GuiMessage.Line> trimmedMessages;
+    @Shadow @Final private java.util.List<GuiMessage> allMessages;
 
     @ModifyVariable(method = "addMessage", at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private Component phaze$styledTextModules(Component contents) {
-        return TextModuleRuntime.processIncoming(contents);
+        return TextModuleRuntime.processIncoming(ClientModuleHooks.collapseChat(contents, allMessages, trimmedMessages));
     }
 
     @ModifyConstant(method = {"addMessageToDisplayQueue", "addMessageToQueue", "addRecentChat"},
             constant = @Constant(intValue = 100))
     private int phaze$historyLimit(int vanilla) {
         if (!PhazeRuntime.enabled("chat_helper") || !PhazeRuntime.bool("chat_helper", "Longer Chat History")) return vanilla;
-        return Math.max(100, Math.min(10000, (int)Math.round(PhazeRuntime.number("chat_helper", "History Limit"))));
+        return Math.max(100, Math.min(32767, (int)Math.round(PhazeRuntime.number("chat_helper", "History Limit"))));
     }
 
     @Inject(method = "addMessage", at = @At("HEAD"), cancellable = true)
@@ -42,11 +43,7 @@ abstract class ChatModulesMixin {
         String text = contents.getString();
         if (TranslationService.bypassing()) return;
         ClientModuleHooks.onChat(text);
-        if (ClientModuleHooks.shouldCollapseChat(text)) {
-            ci.cancel();
-            return;
-        }
-        if (TranslationService.onIncoming(text, signature != null)) ci.cancel();
+        if (TranslationService.onIncoming(contents, signature != null)) ci.cancel();
     }
 
     @Inject(method = "addMessageToQueue", at = @At("TAIL"))

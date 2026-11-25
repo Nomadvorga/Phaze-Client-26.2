@@ -16,7 +16,15 @@ public final class CooldownTracker {
     }
 
     public static synchronized void started(ItemCooldowns owner, Identifier group, int ticks) {
-        DURATIONS.computeIfAbsent(owner, ignored -> new HashMap<>()).put(group, Math.max(1, ticks));
+        if (ticks <= 0) { ended(owner, group); return; }
+        DURATIONS.computeIfAbsent(owner, ignored -> new HashMap<>()).put(group, ticks);
+    }
+
+    public static synchronized void ended(ItemCooldowns owner, Identifier group) {
+        Map<Identifier, Integer> durations = DURATIONS.get(owner);
+        if (durations == null) return;
+        durations.remove(group);
+        if (durations.isEmpty()) DURATIONS.remove(owner);
     }
 
     public static synchronized float remainingTicks(ItemCooldowns owner, ItemStack stack, float partialTick) {

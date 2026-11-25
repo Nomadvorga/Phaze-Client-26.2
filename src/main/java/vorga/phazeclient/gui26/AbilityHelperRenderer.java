@@ -16,8 +16,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.ClipContext;
 
 import java.util.ArrayList;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -36,6 +41,8 @@ final class AbilityHelperRenderer {
     private static long groundTick = Long.MIN_VALUE;
     private static AABB groundBox;
     private static boolean groundResult;
+    private static final Map<Integer, SnowballTrail> SNOWBALL_TRAILS = new HashMap<>();
+    private static Object trailWorld;
 
     static {
         for (int i = 0; i < CIRCLE_X.length; i++) {
@@ -48,7 +55,11 @@ final class AbilityHelperRenderer {
     private AbilityHelperRenderer() { }
 
     static void submit(LevelRenderContext context, Minecraft minecraft) {
-        if (PhazeRuntime.enabled("ft_helper")) submitFt(context, minecraft);
+        if (minecraft.player == null || minecraft.level == null) return;
+        if (PhazeRuntime.enabled("ft_helper")) {
+            submitFt(context, minecraft);
+            submitSnowballs(context, minecraft);
+        } else SNOWBALL_TRAILS.clear();
         if (PhazeRuntime.enabled("holyworld_helper")) submitHolyWorld(context, minecraft);
     }
 
@@ -103,23 +114,73 @@ final class AbilityHelperRenderer {
         } else if (held.is(Items.SNOWBALL)
                 && selected("ft_helper", "Enabled Abilities", "Freeze Snowball")
                 && named(name, PhazeRuntime.text("ft_helper", "Freeze Snowball Name"))) {
-            Hit hit = PredictionRenderer26.simulate(minecraft, minecraft.player.getEyePosition(),
-                    minecraft.player.getLookAngle().scale(1.5), .03, minecraft.player);
-            if (hit != null && hit.type != HitResult.Type.MISS) {
-                submitFtCircle(context, hit.position.subtract(camera).add(0, .05, 0), 3.5F,
+            Vec3 hit = snowballImpact(minecraft);
+            if (hit != null) {
+                submitFtCircle(context, hit.subtract(camera).add(0, .05, 0), 3.5F,
                         thicknessSetting * .35F, circleColor);
             }
         }
+    }
 
-        if (selected("ft_helper", "Enabled Abilities", "Freeze Snowball")) {
-            String configured = PhazeRuntime.text("ft_helper", "Freeze Snowball Name");
-            float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-            for (Entity entity : minecraft.level.entitiesForRendering()) {
-                if (!(entity instanceof Snowball snowball) || !snowball.isAlive()) continue;
-                if (!named(snowball.getItem().getHoverName().getString().toLowerCase(Locale.ROOT), configured)) continue;
-                Vec3 p = snowball.getPosition(partial).subtract(camera).add(0, .05, 0);
-                submitFtCircle(context, p, 3.5F, thicknessSetting * .35F, circleColor);
+    private static Vec3 snowballImpact(Minecraft minecraft) {
+        float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        Vec3 eye = minecraft.player.getEyePosition(partial);
+        Vec3 motion = minecraft.player.getViewVector(partial).scale(1.5);
+        Vec3 position = eye;
+        for (int step = 0; step < 200; step++) {
+            Vec3 next = position.add(motion);
+            BlockHitResult hit = minecraft.level.clip(new ClipContext(position, next,
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, minecraft.player));
+            if (hit.getType() != HitResult.Type.MISS) return hit.getLocation();
+            motion = motion.scale(.99).add(0, -.03, 0);
+            position = next;
+            if (next.y < minecraft.level.getMinY() || next.distanceToSqr(eye) > 10_000) break;
+        }
+        return null;
+    }
+
+    private static void submitSnowballs(LevelRenderContext context, Minecraft minecraft) {
+        if (trailWorld != minecraft.level) {
+            SNOWBALL_TRAILS.clear();
+            trailWorld = minecraft.level;
+        }
+        if (!selected("ft_helper", "Enabled Abilities", "Freeze Snowball")) {
+            SNOWBALL_TRAILS.clear();
+            return;
+        }
+        long tick = minecraft.level.getGameTime();
+        SNOWBALL_TRAILS.values().removeIf(trail -> !trail.entity.isAlive() || trail.entity.isRemoved());
+        String configured = PhazeRuntime.text("ft_helper", "Freeze Snowball Name");
+        Vec3 camera = context.levelState().cameraRenderState.pos;
+        float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        int color = color("ft_helper", "Circle Theme Color", "Circle Color Preset");
+        float thickness = (float)Math.max(.05, PhazeRuntime.number("ft_helper", "Circle Thickness")) * .35F;
+        for (Entity entity : minecraft.level.entitiesForRendering()) {
+            if (!(entity instanceof Snowball snowball) || !snowball.isAlive()) continue;
+            if (!named(snowball.getItem().getHoverName().getString().toLowerCase(Locale.ROOT), configured)
+                    && !named(snowball.getName().getString().toLowerCase(Locale.ROOT), configured)) continue;
+            SnowballTrail trail = SNOWBALL_TRAILS.computeIfAbsent(snowball.getId(), ignored -> new SnowballTrail(snowball));
+            if (trail.tick != tick) {
+                Vec3 point = snowball.position();
+                if (trail.points.isEmpty() || trail.points.getLast().distanceToSqr(point) > .0001) {
+                    trail.points.addLast(point);
+                    if (trail.points.size() > 160) trail.points.removeFirst();
+                }
+                trail.tick = tick;
             }
+            submitFtCircle(context, snowball.getPosition(partial).subtract(camera).add(0, .05, 0),
+                    3.5F, thickness, color);
+            if (trail.points.size() < 2) continue;
+            // Snapshot before deferred extraction; trails continue changing on subsequent frames.
+            Vec3[] points = trail.points.toArray(Vec3[]::new);
+            context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.linesTranslucent(), (pose, out) -> {
+                for (int index = 1; index < points.length; index++) {
+                    Vec3 a = points[index - 1].subtract(camera), b = points[index].subtract(camera);
+                    float[] av = {(float)a.x, (float)a.y, (float)a.z};
+                    float[] bv = {(float)b.x, (float)b.y, (float)b.z};
+                    line(out, pose, Edge.of(av, bv), color, 2);
+                }
+            });
         }
     }
 
@@ -291,6 +352,12 @@ final class AbilityHelperRenderer {
     private static boolean selected(String module,String setting,String option){return PhazeRuntime.multiContains(module,setting,option);}
     private static int color(String module,String theme,String preset){return WorldModuleRenderer.helperColor(module,theme,preset);}
     private enum Kind{NONE,TRAP,LAMP,STUN,EXPLOSIVE}
+    private static final class SnowballTrail {
+        final Snowball entity;
+        final Deque<Vec3> points = new ArrayDeque<>();
+        long tick = Long.MIN_VALUE;
+        SnowballTrail(Snowball entity) { this.entity = entity; }
+    }
     private enum Face{DOWN(0,-1,0),UP(0,1,0),NORTH(0,0,-1),SOUTH(0,0,1),WEST(-1,0,0),EAST(1,0,0);final int dx,dy,dz;Face(int x,int y,int z){dx=x;dy=y;dz=z;}}
     private record FaceBox(float x0,float y0,float z0,float x1,float y1,float z1,Face face){}
     private record Geometry(FaceBox[] faces,Edge[] edges){}

@@ -710,5 +710,117 @@
     "category": "OTHER",
     "icon": "zoom.png",
     "visible": true
+  },
+  {
+    "id": "tnt_countdown",
+    "name": "TNT Countdown",
+    "description": "Display billboard detonation timer above primed TNT entities",
+    "category": "OTHER",
+    "icon": "trap_timer.png",
+    "visible": true
+  },
+  {
+    "id": "shiny_pots",
+    "name": "Shiny Pots",
+    "description": "Adds animated enchanted shine overlay to potion bottles and throwables",
+    "category": "OTHER",
+    "icon": "potion_hud.png",
+    "visible": true
+  },
+  {
+    "id": "kill_sounds",
+    "name": "Kill Sounds",
+    "description": "Plays crisp open-source and retro sound effects on eliminating opponents",
+    "category": "OTHER",
+    "icon": "square-sound-outline.png",
+    "visible": true
+  },
+  {
+    "id": "low_health_warning",
+    "name": "Low HP Warning",
+    "description": "Smooth cinematic screen vignette and pulsing heartbeat when health is low",
+    "category": "OTHER",
+    "icon": "health_indicator.png",
+    "visible": true
+  },
+  {
+    "id": "chunk_borders",
+    "name": "Toggle Chunk Borders",
+    "description": "Customizable Lunar-style chunk boundaries with grid, inner corners, and outer corners",
+    "category": "OTHER",
+    "icon": "block_overlay.png",
+    "visible": true
+  },
+  {
+    "id": "waypoints",
+    "name": "Waypoints",
+    "description": "Saved 3D waypoints with a block highlight, beam and distance tag, plus death points",
+    "category": "OTHER",
+    "icon": "death_coords.png",
+    "visible": true
+  },
+  {
+    "id": "glint_colorizer",
+    "name": "Custom Glint",
+    "description": "Custom color and animation speed for enchanted item and armor glint",
+    "category": "OTHER",
+    "icon": "color_correction.png",
+    "visible": true
+  },
+  {
+    "id": "oldanimations",
+    "name": "Old Animations",
+    "description": "Classic 1.7 / 1.8 combat animations, sword blocking, smooth re-equip and bow",
+    "category": "OTHER",
+    "icon": "old_animations.png",
+    "visible": true
+  },
+  {
+    "id": "three_d_skins",
+    "name": "3D Skins",
+    "description": "Makes the outer skin layer 3D",
+    "category": "OTHER",
+    "icon": "player_model_hud.png",
+    "visible": true
+  },
+  {
+    "id": "wave_capes",
+    "name": "Wave Capes",
+    "description": "Capes wave and flutter smoothly as you move",
+    "category": "OTHER",
+    "icon": "elytrautility.png",
+    "visible": true
+  },
+  {
+    "id": "pack_organizer",
+    "name": "Pack Organizer",
+    "description": "Adds a quick search bar and a real texture preview to the resource pack screen",
+    "category": "OTHER",
+    "icon": "shulker_preview.png",
+    "visible": true
+  },
+  {
+    "id": "killstreak_hud",
+    "name": "Killstreak",
+    "description": "HUD counter tracking current and highest consecutive kill streaks",
+    "category": "HUD",
+    "icon": "combo_counter_hud.png",
+    "visible": true
+  },
+  {
+    "id": "pack_display_hud",
+    "name": "Pack Display",
+    "description": "HUD widget showing name of current active resource pack",
+    "category": "HUD",
+    "icon": "item_scroller.png",
+    "visible": true
+  },
+  {
+    "id": "bossbar_tweaker",
+    "name": "Boss Bar",
+    "description": "Customizable boss bar",
+    "category": "HUD",
+    "icon": "scoreboard_hud.png",
+    "visible": true
   }
 ]

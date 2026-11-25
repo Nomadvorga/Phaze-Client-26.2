@@ -13,6 +13,8 @@ import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 /** Lightweight tick/input state shared by the 26.2 module mixins. */
 public final class ClientModuleHooks {
@@ -37,12 +39,17 @@ public final class ClientModuleHooks {
     private static String autoGgMessage;
     private static String lastChat = "";
     private static long lastChatAt;
+    private static Component lastChatStyled;
+    private static String lastCollapsedRaw;
+    private static int lastChatCount;
     private static long lastIncomingChatNanos;
     private static volatile int latestChatLineTick = Integer.MIN_VALUE;
     private static boolean changeHandKeyDown;
-    private static UUID attackedPlayer;
+    private static final Map<Player, Long> RECENT_ATTACKS = new IdentityHashMap<>();
+    private static Object attackWorld;
     private static LivingEntity healthTarget;
     private static long attackedAt;
+    private static boolean sprintControlled;
 
     private ClientModuleHooks() {
     }
@@ -67,10 +74,12 @@ public final class ClientModuleHooks {
     private static void updateAutoSprint(Minecraft minecraft) {
         if (minecraft.options == null) return;
         if (!PhazeRuntime.enabled("auto_sprint") || minecraft.player == null) {
-            minecraft.options.keySprint.setDown(false);
+            if (sprintControlled) minecraft.options.keySprint.setDown(false);
+            sprintControlled = false;
             return;
         }
         minecraft.options.keySprint.setDown(true);
+        sprintControlled = true;
         if (minecraft.player.input != null
                 && minecraft.player.input.hasForwardImpulse()
                 && !minecraft.player.isSprinting()
@@ -316,7 +325,8 @@ public final class ClientModuleHooks {
     }
 
     public static String outgoingChat(String message) {
-        if (!PhazeRuntime.enabled("chat_helper") || !PhazeRuntime.bool("chat_helper", "Anti Caps")) return message;
+        if (message == null || message.isEmpty() || message.startsWith("/")
+                || !PhazeRuntime.enabled("chat_helper") || !PhazeRuntime.bool("chat_helper", "Anti Caps")) return message;
         int letters = 0;
         int uppercase = 0;
         for (int i = 0; i < message.length(); i++) {
@@ -325,18 +335,11 @@ public final class ClientModuleHooks {
             letters++;
             if (Character.isUpperCase(c)) uppercase++;
         }
-        return letters >= 4 && uppercase >= letters * .75 ? message.toLowerCase(Locale.ROOT) : message;
+        return letters > 0 && uppercase >= letters * .75 ? message.toLowerCase(Locale.ROOT) : message;
     }
 
     public static void onChat(String raw) {
         lastIncomingChatNanos = System.nanoTime();
-        String text = raw.toLowerCase(Locale.ROOT);
-        if (PhazeRuntime.enabled("auto_gg") && (text.contains("victory") || text.contains("you won")
-                || text.contains("победа") || text.contains("вы победили") || text.contains("winner"))) {
-            long delayMs = Math.max(0L, Math.round(PhazeRuntime.number("auto_gg", "Delay (ms)")));
-            autoGgAt = System.nanoTime() + delayMs * 1_000_000L;
-            autoGgMessage = PhazeRuntime.text("auto_gg", "Message");
-        }
     }
 
     public static float chatAnimationProgress() {
@@ -378,7 +381,7 @@ public final class ClientModuleHooks {
             flipMainArm(minecraft);
         }
         if (target instanceof Player player && target != Minecraft.getInstance().player) {
-            attackedPlayer = player.getUUID();
+            if (PhazeRuntime.enabled("auto_gg")) RECENT_ATTACKS.put(player, System.nanoTime());
             healthTarget = player;
             attackedAt = System.nanoTime();
         }
@@ -398,17 +401,30 @@ public final class ClientModuleHooks {
     }
 
     private static void updateAttackedPlayer(Minecraft minecraft, long now) {
-        if (attackedPlayer == null || minecraft.level == null) return;
-        Player player = minecraft.level.getPlayerByUUID(attackedPlayer);
-        if (player != null && !player.isAlive()) {
-            if (PhazeRuntime.enabled("auto_gg") && autoGgAt == 0L) {
+        if (attackWorld != minecraft.level || minecraft.player == null || !PhazeRuntime.enabled("auto_gg")) {
+            RECENT_ATTACKS.clear();
+            autoGgAt = 0L;
+            autoGgMessage = null;
+            if (attackWorld != minecraft.level) healthTarget = null;
+            attackWorld = minecraft.level;
+            return;
+        }
+        var iterator = RECENT_ATTACKS.entrySet().iterator();
+        while (iterator.hasNext()) {
+            var attack = iterator.next();
+            if (now - attack.getValue() > 5_000_000_000L) {
+                iterator.remove();
+                continue;
+            }
+            Player player = attack.getKey();
+            if (!player.isRemoved() && player.isAlive() && player.getHealth() > 0.0F) continue;
+            if (autoGgAt == 0L) {
                 long delayMs = Math.max(0L, Math.round(PhazeRuntime.number("auto_gg", "Delay (ms)")));
                 autoGgAt = now + delayMs * 1_000_000L;
                 autoGgMessage = PhazeRuntime.text("auto_gg", "Message");
+                if (autoGgMessage.isBlank()) autoGgMessage = "GG";
             }
-            attackedPlayer = null;
-        } else if (now - attackedAt > 15_000_000_000L) {
-            attackedPlayer = null;
+            iterator.remove();
         }
     }
 
@@ -419,5 +435,35 @@ public final class ClientModuleHooks {
         lastChat = raw;
         lastChatAt = now;
         return duplicate;
+    }
+
+    /** Call from ChatComponent.addMessage's component modifier with its two backing lists. */
+    public static Component collapseChat(Component incoming,
+            java.util.List<net.minecraft.client.multiplayer.chat.GuiMessage> messages,
+            java.util.List<net.minecraft.client.multiplayer.chat.GuiMessage.Line> visible) {
+        if (incoming == null || TranslationService.bypassing()
+                || !PhazeRuntime.enabled("chat_helper") || !PhazeRuntime.bool("chat_helper", "Collapse Repeats")) {
+            lastChatStyled = null;
+            lastChatCount = 0;
+            return incoming;
+        }
+        String raw = incoming.getString().replaceFirst(" \\(\\d+x\\)$", "");
+        if (lastChatStyled == null || !raw.equals(lastCollapsedRaw)) {
+            lastCollapsedRaw = raw;
+            lastChatStyled = incoming;
+            lastChatCount = 1;
+            return incoming;
+        }
+        if (messages.isEmpty()) {
+            lastChatStyled = incoming;
+            lastChatCount = 1;
+            return incoming;
+        }
+        var removed = messages.removeFirst();
+        // 26.2 exposes the parent directly, so remove only this message's
+        // wrapped rows even when unrelated messages arrived in the same tick.
+        visible.removeIf(line -> line.parent() == removed);
+        return lastChatStyled.copy().append(Component.literal(" (" + ++lastChatCount + "x)")
+                .withStyle(ChatFormatting.RED));
     }
 }

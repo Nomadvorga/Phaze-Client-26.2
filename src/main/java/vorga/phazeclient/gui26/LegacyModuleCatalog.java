@@ -27,6 +27,7 @@ final class LegacyModuleCatalog {
     private static final String SETTINGS_RESOURCE = "/assets/phaze/gui/legacy_settings.json";
     private static final String MODULES_RESOURCE = "/assets/phaze/gui/legacy_modules.json";
     private static final String SELECT_OPTIONS_RESOURCE = "/assets/phaze/gui/legacy_select_options.json";
+    private static final JsonObject DETAILS = readDetails();
 
     private static final Set<String> TEXT_SETTINGS = Set.of(
             "auto_gg|Message", "auto_respawn|Command", "death_coords|Prefix", "discord_rpc|Details", "discord_rpc|State",
@@ -87,7 +88,8 @@ final class LegacyModuleCatalog {
             "day_counter_hud", "fps_hud", "inventory_hud", "keystrokes_hud", "memory_hud",
             "movement_speed_hud", "nametag_hud", "ping_hud", "player_model_hud", "potion_hud",
             "reach_hud", "scoreboard_hud", "server_address_hud", "session_time_hud", "sprint_hud",
-            "time_hud", "tps_hud", "waila_hud", "health_indicator"
+            "time_hud", "tps_hud", "waila_hud", "health_indicator", "killstreak_hud", "pack_display_hud",
+            "direction_hud"
     );
 
     private LegacyModuleCatalog() {
@@ -123,7 +125,7 @@ final class LegacyModuleCatalog {
                 float hudYRatio = number(serialized, "hud_y_ratio", 0.05F);
                 float hudScale = number(serialized, "hud_scale", 1.0F);
                 result.add(new ModuleInfo(id, name, description, category,
-                        id.equals("hudoptimizer"),
+                        id.equals("hudoptimizer") || id.equals("armor_hud") || id.equals("pack_organizer"),
                         "phaze:textures/modules/" + icon, parseSettings(id, settings, selectOptions),
                         hudXRatio, hudYRatio, hudScale));
             }
@@ -211,6 +213,12 @@ final class LegacyModuleCatalog {
             Object plain = plainValue(kind, value);
             List<String> options = selectOptions(moduleId, name, kind, plain, selectOptions);
             String id = moduleId + "." + name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-") + "." + index++;
+            String qualifiedName = name;
+            JsonObject authored = detail(moduleId, name);
+            if (authored != null) {
+                if (authored.has("legacyId")) id = authored.get("legacyId").getAsString();
+                if (authored.has("qualifiedName")) qualifiedName = authored.get("qualifiedName").getAsString();
+            }
             // A group's own value is its "state" toggle and an item's is
             // "enabled"; everything else in the object becomes a child control.
             List<SettingInfo> children = switch (kind) {
@@ -218,7 +226,7 @@ final class LegacyModuleCatalog {
                 case ITEM -> parseGroupChildren(moduleId, id, name, value.getAsJsonObject(), "enabled");
                 default -> List.of();
             };
-            result.add(new SettingInfo(moduleId, id, name, name, kind, plain, options, children));
+            result.add(new SettingInfo(moduleId, id, name, qualifiedName, kind, plain, options, children));
         }
         if (RECT_HUD_MODULES.contains(moduleId)) {
             index = addIfMissing(result, moduleId, index, "Custom Background Color", Kind.COLOR, 0xFF203447, List.of());
@@ -295,6 +303,8 @@ final class LegacyModuleCatalog {
 
     private static Kind kind(String moduleId, String name, JsonElement value) {
         String key = moduleId + "|" + name;
+        JsonObject detail = detail(moduleId, name);
+        if (detail != null && detail.has("kind") && detail.get("kind").getAsString().equals("COLOR")) return Kind.COLOR;
         if (BIND_SETTINGS.contains(key)) return Kind.BIND;
         if (TEXT_SETTINGS.contains(key)) return Kind.TEXT;
         if (MULTI_SETTINGS.contains(key)) return Kind.MULTI;
@@ -320,6 +330,20 @@ final class LegacyModuleCatalog {
         InputStream stream = LegacyModuleCatalog.class.getResourceAsStream(path);
         if (stream == null) throw new IllegalStateException("Missing resource " + path);
         return stream;
+    }
+
+    static JsonObject detail(String moduleId, String name) {
+        JsonElement value = DETAILS.get(moduleId + '|' + name);
+        return value != null && value.isJsonObject() ? value.getAsJsonObject() : null;
+    }
+
+    private static JsonObject readDetails() {
+        try (InputStream stream = resource("/assets/phaze/gui/port_setting_details.json");
+             InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(reader).getAsJsonObject();
+        } catch (Exception exception) {
+            throw new IllegalStateException("Unable to load port setting metadata", exception);
+        }
     }
 
     private static float number(JsonObject object, String key, float fallback) {

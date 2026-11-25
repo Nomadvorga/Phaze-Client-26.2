@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvents;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -17,8 +18,8 @@ import java.util.regex.Pattern;
 
 /** Styled-component ports of Mention Highlight and Nick Hider. */
 public final class TextModuleRuntime {
-    private static final long ECHO_WINDOW_MS = 4_000L;
-    private static final long SOUND_COOLDOWN_MS = 250L;
+    private static final long ECHO_WINDOW_MS = 2_000L;
+    private static final long SOUND_COOLDOWN_MS = 350L;
     private static volatile String lastOutgoing = "";
     private static volatile long lastOutgoingAt;
     private static long lastMentionSoundAt;
@@ -90,7 +91,7 @@ public final class TextModuleRuntime {
         long now = System.currentTimeMillis();
         String normalized = normalize(flat);
         if (!lastOutgoing.isEmpty() && now - lastOutgoingAt <= ECHO_WINDOW_MS
-                && normalized.contains(lastOutgoing)) {
+                && matchesOutgoingEcho(normalized, lastOutgoing)) {
             lastOutgoing = "";
             return original;
         }
@@ -155,14 +156,34 @@ public final class TextModuleRuntime {
     }
 
     private static boolean selfAuthored(String text, String name) {
-        String lower = text.toLowerCase();
-        String nick = name.toLowerCase();
-        return lower.startsWith("<" + nick + ">") || lower.startsWith(nick + ":")
-                || lower.matches("^\\[[^]]+](?: \\[[^]]+])* " + Pattern.quote(nick) + "(?:[:»›].*)?$");
+        int separator = -1;
+        for (int i = 0; i < Math.min(text.length(), 80); i++) {
+            char c = text.charAt(i);
+            if (c == ':' || c == '»' || c == '>' || c == '›') {
+                separator = i;
+                break;
+            }
+        }
+        if (separator < 0) return false;
+        String header = text.substring(0, separator).toLowerCase(Locale.ROOT);
+        return !exactMatches(header, name.toLowerCase(Locale.ROOT)).isEmpty();
     }
 
     private static String normalize(String value) {
-        return value == null ? "" : value.toLowerCase().trim().replaceAll("\\s+", " ");
+        if (value == null) return "";
+        return value.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}\\s]", "")
+                .trim().replaceAll("\\s+", " ");
+    }
+
+    private static boolean matchesOutgoingEcho(String incoming, String outgoing) {
+        if (incoming.isEmpty() || outgoing.isEmpty()) return false;
+        if (incoming.contains(outgoing) || outgoing.contains(incoming)) return true;
+        if (outgoing.length() < 6) return false;
+        int matches = 0;
+        for (String token : outgoing.split(" ")) {
+            if (token.length() >= 3 && incoming.contains(token) && ++matches >= 2) return true;
+        }
+        return false;
     }
 
     private static List<Integer> exactMatches(String text, String name) {

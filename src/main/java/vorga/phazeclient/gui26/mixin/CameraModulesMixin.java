@@ -21,7 +21,7 @@ import vorga.phazeclient.gui26.FreeLookRuntime;
 
 @Mixin(Camera.class)
 abstract class CameraModulesMixin {
-    @Shadow protected abstract void setRotation(float yRot, float xRot);
+    @Shadow public abstract void setRotation(float yRot, float xRot);
     @Unique private float phaze$smoothYaw = Float.NaN;
     @Unique private float phaze$smoothPitch = Float.NaN;
     @Unique private long phaze$lastSmoothFrame;
@@ -38,10 +38,6 @@ abstract class CameraModulesMixin {
     @ModifyArgs(method = "update", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/Camera;setupPerspective(FFFFF)V"))
     private void phaze$aspectRatio(Args args) {
-        if (FreeLookRuntime.active()) {
-            args.set(0, FreeLookRuntime.yaw());
-            args.set(1, FreeLookRuntime.pitch());
-        }
         if (!PhazeRuntime.enabled("aspect_ratio")) return;
         float height = args.get(4);
         args.set(3, height * aspect());
@@ -75,9 +71,12 @@ abstract class CameraModulesMixin {
         return 16.0F / 9.0F;
     }
 
-    @Inject(method = "update", at = @At("TAIL"))
+    @Inject(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;calculateFov(F)F"))
     private void phaze$smoothCamera(DeltaTracker deltaTracker, CallbackInfo ci) {
         Camera camera = (Camera)(Object)this;
+        // setupPerspective takes near/far/FOV/width/height in 26.2, not yaw/pitch.
+        // Set orientation before culling as well as before render-state extraction.
+        if (FreeLookRuntime.active()) setRotation(FreeLookRuntime.yaw(), FreeLookRuntime.pitch());
         if (!PhazeRuntime.enabled("smooth_camera")) {
             phaze$smoothYaw = phaze$smoothPitch = Float.NaN;
             phaze$lastSmoothFrame = 0L;

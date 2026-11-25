@@ -7,11 +7,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import vorga.phazeclient.gui26.PhazeRuntime;
+import vorga.phazeclient.gui26.hud.BetterF3Overlay;
+
+import java.util.List;
 
 @Mixin(DebugScreenOverlay.class)
 abstract class DebugOverlayMixin {
-    @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
-    private void phaze$betterF3(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-        if (PhazeRuntime.enabled("better_f3")) ci.cancel();
+    @Inject(method = "extractLines", at = @At("HEAD"), cancellable = true)
+    private void phaze$betterF3(GuiGraphicsExtractor graphics, List<String> lines, boolean alignLeft, CallbackInfo ci) {
+        if (!PhazeRuntime.enabled("better_f3")) return;
+        if (alignLeft) BetterF3Overlay.extract(graphics);
+        ci.cancel();
     }
 }

@@ -33,6 +33,11 @@ public final class WorldModuleRenderer {
 
     public static void register() {
         LevelRenderEvents.COLLECT_SUBMITS.register(WorldModuleRenderer::collect);
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(
+                minecraft -> {
+                    vorga.phazeclient.gui26.waypoints.WaypointRenderer26.tick(minecraft);
+                    if (minecraft.level == null || !PhazeRuntime.enabled("predictions")) PredictionRenderer26.reset();
+                });
     }
 
     private static void collect(LevelRenderContext context) {
@@ -41,13 +46,18 @@ public final class WorldModuleRenderer {
                 && PhazeRuntime.text("block_overlay", "Style").equalsIgnoreCase("Filled");
         boolean predictions = PhazeRuntime.enabled("predictions");
         boolean helpers = PhazeRuntime.enabled("ft_helper") || PhazeRuntime.enabled("holyworld_helper");
-        if (!hitRangeEnabled && !blockFillEnabled && !predictions && !helpers) return;
+        boolean borders = PhazeRuntime.enabled("chunk_borders");
+        boolean waypoints = PhazeRuntime.enabled("waypoints")
+                || PhazeRuntime.bool("waypoints", "Chat Waypoints");
+        if (!hitRangeEnabled && !blockFillEnabled && !predictions && !helpers && !borders && !waypoints) return;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null || context.levelState().cameraRenderState == null) return;
 
         if (blockFillEnabled) submitBlockFill(context, minecraft);
         if (helpers) AbilityHelperRenderer.submit(context, minecraft);
         if (predictions) PredictionRenderer26.submit(context, minecraft);
+        if (borders) ChunkBorders26.submit(context, minecraft);
+        if (waypoints) vorga.phazeclient.gui26.waypoints.WaypointRenderer26.submit(context, minecraft);
         if (!hitRangeEnabled) return;
 
         float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
@@ -69,9 +79,9 @@ public final class WorldModuleRenderer {
             }
         }
 
-        int segments = Mth.clamp((int)Math.round(PhazeRuntime.number("hit_range", "Circle Segments")), 12, 256);
+        int segments = Mth.clamp((int)Math.round(PhazeRuntime.number("hit_range", "Circle Segments")), 3, 180);
         ensureCircle(segments);
-        float radius = (float)Math.max(.1, PhazeRuntime.number("hit_range", "Radius"));
+        float radius = (float)Math.max(.05, PhazeRuntime.number("hit_range", "Radius"));
         float height = (float)PhazeRuntime.number("hit_range", "Height");
         float thickness = (float)Math.max(.01, PhazeRuntime.number("hit_range", "Thickness"));
         String mode = PhazeRuntime.text("hit_range", "Render Mode");
@@ -82,9 +92,14 @@ public final class WorldModuleRenderer {
             if (nearestOnly && player != nearest && player != minecraft.player) continue;
             if (player.distanceToSqr(camera) > maxRenderSq) continue;
             Vec3 position = player.getPosition(partialTick);
-            boolean inRange = player != minecraft.player && minecraft.player.distanceToSqr(player) <= radius * radius;
+            boolean inRange = player != minecraft.player && minecraft.player.distanceToSqr(player) < radius * radius;
             int color = resolveColor(player, inRange, mode);
             submitRing(context, position.subtract(camera), radius, height, thickness, mode, color);
+            if (mode.equalsIgnoreCase("Filled")) {
+                int alpha = Math.round(Mth.clamp((float)PhazeRuntime.number("hit_range", "Outline Opacity"), 0, 1) * 255);
+                submitRing(context, position.subtract(camera), radius, height + .0015F, thickness,
+                        "Line", alpha << 24 | color & 0xFFFFFF);
+            }
         }
     }
 
@@ -298,48 +313,55 @@ public final class WorldModuleRenderer {
 
     private static void submitRing(LevelRenderContext context, Vec3 offset, float radius, float height,
                                    float thickness, String mode, int color) {
+        if ((color >>> 24) == 0) return;
+        // Submit callbacks execute later. Capture this frame's table, not mutable global cache fields.
+        float[] x = unitX, z = unitZ;
         PoseStack poseStack = context.poseStack();
         poseStack.pushPose();
         poseStack.translate((float)offset.x, (float)offset.y + height, (float)offset.z);
         if (mode.equalsIgnoreCase("Filled")) {
-            context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.debugTriangleFan(),
-                    (pose, consumer) -> filled(consumer, pose, radius, color));
+            context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.debugQuads(),
+                    (pose, consumer) -> filled(consumer, pose, radius, color, x, z));
         } else if (mode.equalsIgnoreCase("Thick")) {
             context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.debugQuads(),
-                    (pose, consumer) -> thick(consumer, pose, radius, thickness, color));
+                    (pose, consumer) -> thick(consumer, pose, radius, thickness, color, x, z));
         } else {
             context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.linesTranslucent(),
-                    (pose, consumer) -> line(consumer, pose, radius, color));
+                    (pose, consumer) -> line(consumer, pose, radius, color, x, z));
         }
         poseStack.popPose();
     }
 
-    private static void line(VertexConsumer consumer, PoseStack.Pose pose, float radius, int color) {
-        for (int i = 0; i < cachedSegments; i++) {
+    private static void line(VertexConsumer consumer, PoseStack.Pose pose, float radius, int color, float[] x, float[] z) {
+        for (int i = 0; i < x.length - 1; i++) {
             int next = i + 1;
-            consumer.addVertex(pose, unitX[i] * radius, 0.0F, unitZ[i] * radius)
-                    .setColor(color).setNormal(pose, 0.0F, 1.0F, 0.0F).setLineWidth(1.0F);
-            consumer.addVertex(pose, unitX[next] * radius, 0.0F, unitZ[next] * radius)
-                    .setColor(color).setNormal(pose, 0.0F, 1.0F, 0.0F).setLineWidth(1.0F);
+            float dx = x[next] - x[i], dz = z[next] - z[i];
+            float length = Mth.sqrt(dx * dx + dz * dz);
+            consumer.addVertex(pose, x[i] * radius, 0.0F, z[i] * radius)
+                    .setColor(color).setNormal(pose, dx / length, 0, dz / length).setLineWidth(1.0F);
+            consumer.addVertex(pose, x[next] * radius, 0.0F, z[next] * radius)
+                    .setColor(color).setNormal(pose, dx / length, 0, dz / length).setLineWidth(1.0F);
         }
     }
 
-    private static void thick(VertexConsumer consumer, PoseStack.Pose pose, float radius, float width, int color) {
+    private static void thick(VertexConsumer consumer, PoseStack.Pose pose, float radius, float width, int color, float[] x, float[] z) {
         float inner = Math.max(0.0F, radius - width * .5F);
         float outer = radius + width * .5F;
-        for (int i = 0; i < cachedSegments; i++) {
+        for (int i = 0; i < x.length - 1; i++) {
             int next = i + 1;
-            vertex(consumer, pose, unitX[i] * inner, unitZ[i] * inner, color);
-            vertex(consumer, pose, unitX[i] * outer, unitZ[i] * outer, color);
-            vertex(consumer, pose, unitX[next] * outer, unitZ[next] * outer, color);
-            vertex(consumer, pose, unitX[next] * inner, unitZ[next] * inner, color);
+            vertex(consumer, pose, x[i] * inner, z[i] * inner, color);
+            vertex(consumer, pose, x[i] * outer, z[i] * outer, color);
+            vertex(consumer, pose, x[next] * outer, z[next] * outer, color);
+            vertex(consumer, pose, x[next] * inner, z[next] * inner, color);
         }
     }
 
-    private static void filled(VertexConsumer consumer, PoseStack.Pose pose, float radius, int color) {
-        vertex(consumer, pose, 0.0F, 0.0F, color);
-        for (int i = 0; i <= cachedSegments; i++) {
-            vertex(consumer, pose, unitX[i] * radius, unitZ[i] * radius, color);
+    private static void filled(VertexConsumer consumer, PoseStack.Pose pose, float radius, int color, float[] x, float[] z) {
+        for (int i = 0; i < x.length - 1; i++) {
+            vertex(consumer, pose, 0, 0, color);
+            vertex(consumer, pose, x[i] * radius, z[i] * radius, color);
+            vertex(consumer, pose, x[i + 1] * radius, z[i + 1] * radius, color);
+            vertex(consumer, pose, 0, 0, color);
         }
     }
 
@@ -350,17 +372,13 @@ public final class WorldModuleRenderer {
     private static int resolveColor(Player player, boolean inRange, String mode) {
         int color;
         if (PhazeRuntime.bool("hit_range", "Random Colors")) {
-            int hash = player.getUUID().hashCode();
-            color = 0xFF000000 | ((hash >>> 8) & 0x00FFFFFF);
+            color = 0xFF000000 | player.getName().getString().hashCode();
         } else if (inRange && PhazeRuntime.bool("hit_range", "Color When In Range")) {
             color = PhazeRuntime.color("hit_range", "In Range Color", 0x8000FF00);
         } else {
             color = PhazeRuntime.color("hit_range", "Color", 0x80FF0000);
         }
-        float opacity = mode.equalsIgnoreCase("Filled")
-                ? Mth.clamp((float)PhazeRuntime.number("hit_range", "Outline Opacity"), 0.0F, 1.0F) : 1.0F;
-        int alpha = Math.round(((color >>> 24) & 255) * opacity);
-        return alpha << 24 | color & 0x00FFFFFF;
+        return color;
     }
 
     private static void ensureCircle(int segments) {

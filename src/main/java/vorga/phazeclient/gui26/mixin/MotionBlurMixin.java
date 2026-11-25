@@ -32,7 +32,7 @@ public final class MotionBlurMixin {
     @Mixin(GameRenderer.class)
     public static abstract class BeforeHand {
         @Inject(method = "renderLevel", at = @At(value = "INVOKE",
-                target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;FLorg/joml/Matrix4fc;)V",
+                target = "Lcom/mojang/blaze3d/systems/CommandEncoder;clearDepthTexture(Lcom/mojang/blaze3d/textures/GpuTexture;D)V",
                 shift = At.Shift.BEFORE))
         private void phaze$applyMotionBlur(DeltaTracker delta, CallbackInfo ci) {
             MotionBlurPass.applyBeforeHand();

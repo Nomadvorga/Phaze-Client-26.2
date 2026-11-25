@@ -2,6 +2,8 @@ package vorga.phazeclient.gui26;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
@@ -11,6 +13,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
+import net.minecraft.world.phys.HitResult;
 import vorga.phazeclient.base.util.Lang;
 
 import java.util.EnumMap;
@@ -36,22 +40,34 @@ public final class UtilityModuleRuntime {
     private static final Map<String, Integer> TOTEM_LOSSES = new ConcurrentHashMap<>();
     private static final Map<String, Long> TOTEM_LAST_USE = new ConcurrentHashMap<>();
     private static int clickTicks;
-    private static boolean clickPulse;
-    private static int lastPickaxeDamage = -1;
+    private static boolean breakingBlock;
+    private static ItemStack warnedPickaxe;
+    private static int warnedPickaxeSlot = -1;
+    private static Object currentWorld;
     private static volatile long trapEndsAt;
     private static volatile Component trapItemName = Component.literal("Trap");
 
     private UtilityModuleRuntime() { }
 
     public static void tick(Minecraft minecraft) {
+        if (currentWorld != minecraft.level) {
+            currentWorld = minecraft.level;
+            TOTEM_LOSSES.clear();
+            TOTEM_LAST_USE.clear();
+            trapEndsAt = 0L;
+            warnedPickaxe = null;
+            resetArmorNotifier();
+            releaseClick(minecraft);
+        }
         if (minecraft.player == null) {
             resetArmorNotifier();
-            lastPickaxeDamage = -1;
+            warnedPickaxe = null;
+            releaseClick(minecraft);
             return;
         }
         armorNotifier(minecraft);
         mouseClicker(minecraft);
-        pickaxeNotifier(minecraft);
+        if (!PhazeRuntime.enabled("pickaxe_notifier")) warnedPickaxe = null;
         pruneTotems();
         if (!PhazeRuntime.enabled("trap_timer")) {
             trapEndsAt = 0L;
@@ -185,55 +201,78 @@ public final class UtilityModuleRuntime {
     }
 
     private static void mouseClicker(Minecraft minecraft) {
-        if (!PhazeRuntime.enabled("mouseclicker") || minecraft.gui.screen() != null) {
-            if (clickPulse) releaseClick(minecraft);
+        if (!PhazeRuntime.enabled("mouseclicker") || minecraft.gui.screen() != null
+                || minecraft.gameMode == null || minecraft.level == null) {
+            releaseClick(minecraft);
             clickTicks = 0;
             return;
         }
-        if (clickPulse) {
-            releaseClick(minecraft);
-            clickPulse = false;
+        boolean right = PhazeRuntime.text("mouseclicker", "Hand").equalsIgnoreCase("Right");
+        if (!right && minecraft.hitResult != null && minecraft.hitResult.getType() == HitResult.Type.BLOCK) {
+            minecraft.options.keyAttack.setDown(true);
+            if (!breakingBlock) {
+                breakingBlock = true;
+                clickTicks = 0;
+                click(minecraft.options.keyAttack);
+            }
+            return;
         }
+        releaseClick(minecraft);
         int delay = Math.max(1, Math.min(100, (int)Math.round(PhazeRuntime.number("mouseclicker", "Click Delay"))));
         if (++clickTicks < delay) return;
         clickTicks = 0;
-        boolean right = PhazeRuntime.text("mouseclicker", "Hand").equalsIgnoreCase("Right");
-        (right ? minecraft.options.keyUse : minecraft.options.keyAttack).setDown(true);
-        clickPulse = true;
+        click(right ? minecraft.options.keyUse : minecraft.options.keyAttack);
+    }
+
+    private static void click(KeyMapping mapping) {
+        KeyMapping.click(InputConstants.getKey(mapping.saveString()));
     }
 
     private static void releaseClick(Minecraft minecraft) {
-        minecraft.options.keyUse.setDown(false);
+        if (!breakingBlock) return;
         minecraft.options.keyAttack.setDown(false);
+        if (minecraft.gameMode != null) minecraft.gameMode.stopDestroyBlock();
+        breakingBlock = false;
     }
 
-    private static void pickaxeNotifier(Minecraft minecraft) {
+    public static void onAttackBlock(Minecraft minecraft) {
         if (!PhazeRuntime.enabled("pickaxe_notifier")) {
-            lastPickaxeDamage = -1;
+            warnedPickaxe = null;
             return;
         }
+        if (minecraft.player == null || minecraft.gameMode == null) return;
         ItemStack stack = minecraft.player.getMainHandItem();
         if (!stack.is(ItemTags.PICKAXES) || !stack.isDamageableItem()) {
-            lastPickaxeDamage = -1;
+            warnedPickaxe = null;
             return;
         }
         int remaining = stack.getMaxDamage() - stack.getDamageValue();
         int threshold = Math.max(1, (int)Math.round(PhazeRuntime.number("pickaxe_notifier", "Durability Threshold")));
-        if (remaining > threshold || stack.getDamageValue() == lastPickaxeDamage) return;
-        lastPickaxeDamage = stack.getDamageValue();
+        if (remaining >= threshold) {
+            warnedPickaxe = null;
+            return;
+        }
+        int selected = minecraft.player.getInventory().getSelectedSlot();
+        if (stack == warnedPickaxe && selected == warnedPickaxeSlot) return;
+        warnedPickaxe = stack;
+        warnedPickaxeSlot = selected;
         boolean switched = false;
         if (PhazeRuntime.bool("pickaxe_notifier", "Auto Switch")) {
             int slot = Math.max(0, Math.min(8,
                     (int)Math.round(PhazeRuntime.number("pickaxe_notifier", "Swap Slot")) - 1));
-            minecraft.player.getInventory().setSelectedSlot(slot);
-            switched = true;
+            if (slot != selected) {
+                minecraft.player.getInventory().setSelectedSlot(slot);
+                if (minecraft.getConnection() != null)
+                    minecraft.getConnection().send(new ServerboundSetCarriedItemPacket(slot));
+                switched = true;
+            }
         }
         Component warning = Component.literal("[Phaze] ").withStyle(ChatFormatting.GOLD)
                 .append(Component.literal("Pickaxe durability: " + remaining
                         + (switched ? " (switched)" : "")).withStyle(ChatFormatting.RED));
         minecraft.player.sendSystemMessage(warning);
         if (PhazeRuntime.bool("pickaxe_notifier", "Play Sound"))
-            minecraft.player.playSound(SoundEvents.ITEM_BREAK.value(), 1.0F, .85F);
+            minecraft.player.playSound(SoundEvents.NOTE_BLOCK_PLING.value(), 1.0F, 1.25F);
     }
 
     public static void recordTotemUse(LivingEntity entity) {

@@ -23,7 +23,9 @@ record MsdfTextState(
     public void buildVertices(VertexConsumer out) {
         float cursor = x;
         float baseline = y + size * 0.80F;
-        for (int codePoint : text.codePoints().toArray()) {
+        for (int index = 0; index < text.length();) {
+            int codePoint = text.codePointAt(index);
+            index += Character.charCount(codePoint);
             PhazeMsdfFont.Glyph glyph = font.glyph(codePoint);
             if (glyph == null) continue;
             PhazeMsdfFont.Bounds plane = glyph.plane();

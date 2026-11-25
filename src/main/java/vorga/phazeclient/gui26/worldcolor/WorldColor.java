@@ -51,7 +51,13 @@ public final class WorldColor {
      * stale-but-consistent snapshot is harmless; the next lookup picks up the
      * new revision.
      */
-    private static volatile Snapshot snapshot = new Snapshot(Integer.MIN_VALUE, null);
+    private static volatile Snapshot snapshot = new Snapshot(Integer.MIN_VALUE, identityTable());
+
+    private static Factors[] identityTable() {
+        Factors[] table = new Factors[Target.values().length];
+        java.util.Arrays.fill(table, IDENTITY);
+        return table;
+    }
 
     private record Snapshot(int revision, Factors[] factors) {
     }
@@ -105,7 +111,8 @@ public final class WorldColor {
     private static Factors[] current() {
         int revision = PhazeRuntime.revision();
         Snapshot local = snapshot;
-        if (local.revision() != revision || local.factors() == null) {
+        // Terrain workers only consume immutable factors published on the client thread.
+        if (local.revision() != revision && net.minecraft.client.Minecraft.getInstance().isSameThread()) {
             local = refresh(revision);
         }
         return local.factors();

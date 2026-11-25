@@ -28,9 +28,11 @@ final class LegacyConfigCodec {
     static JsonObject toSnapshot(JsonObject legacy) {
         if (!isLegacy(legacy)) return legacy == null ? new JsonObject() : legacy.deepCopy();
 
-        JsonObject snapshot = new JsonObject();
+        JsonObject extension = object(legacy, "phaze26");
+        JsonObject snapshot = extension.deepCopy();
         JsonObject enabled = new JsonObject();
-        JsonObject values = new JsonObject();
+        JsonObject values = object(extension, "values").deepCopy();
+        JsonObject binds = new JsonObject();
         JsonObject hud = new JsonObject();
         JsonObject modules = object(legacy, "modules");
 
@@ -38,8 +40,10 @@ final class LegacyConfigCodec {
             JsonObject moduleData = object(modules, module.id());
             if (moduleData.size() == 0) continue;
             if (moduleData.has("enabled")) enabled.addProperty(module.id(), moduleData.get("enabled").getAsBoolean());
+            if (moduleData.has("key")) binds.addProperty(module.id(), moduleData.get("key").getAsInt());
 
             JsonObject settings = object(moduleData, "settings");
+            if (module.id().equals("low_health_warning")) settings = CombatFeedbackRuntime.migrateLegacySettings(settings);
             for (LegacyModuleCatalog.SettingInfo setting : module.settings()) {
                 readSetting(values, setting, settings);
             }
@@ -47,11 +51,21 @@ final class LegacyConfigCodec {
             JsonObject placement = readPlacement(moduleData, legacy);
             if (placement != null) hud.add(module.id(), placement);
         }
+        // The extension stores unescaped values and disambiguates labels that
+        // the older flat serializer collapsed. Prefer it on a 26.2 round trip.
+        for (var entry : object(extension, "values").entrySet()) values.add(entry.getKey(), entry.getValue().deepCopy());
         snapshot.add("enabled", enabled);
         snapshot.add("values", values);
+        snapshot.add("binds", binds);
         snapshot.add("hud", hud);
 
-        JsonObject global = new JsonObject();
+        JsonObject global = object(extension, "global").deepCopy();
+        JsonObject themeSettings = object(object(modules, "themes"), "settings");
+        if (themeSettings.has("Language")) {
+            String language = themeSettings.get("Language").getAsString();
+            global.addProperty("language", language.equalsIgnoreCase("Russian") || language.equals("Русский") ? 1 : 0);
+        }
+        if (themeSettings.has("Hud Text Color")) global.addProperty("hudTextColor", themeSettings.get("Hud Text Color").getAsInt());
         if (legacy.has("theme")) global.addProperty("theme", themeIndex(legacy.get("theme").getAsString()));
         if (legacy.has("blurRadius")) global.addProperty("blur", legacy.get("blurRadius").getAsDouble() / 32.0D);
         if (legacy.has("customMainMenuEnabled")) global.addProperty("customMainMenu", legacy.get("customMainMenuEnabled").getAsBoolean());
@@ -68,6 +82,7 @@ final class LegacyConfigCodec {
         JsonObject legacy = new JsonObject();
         JsonObject enabled = object(snapshot, "enabled");
         JsonObject values = object(snapshot, "values");
+        JsonObject binds = object(snapshot, "binds");
         JsonObject hud = object(snapshot, "hud");
         JsonObject modules = new JsonObject();
 
@@ -75,7 +90,7 @@ final class LegacyConfigCodec {
             JsonObject moduleData = new JsonObject();
             moduleData.addProperty("enabled", enabled.has(module.id())
                     ? enabled.get(module.id()).getAsBoolean() : module.enabledByDefault());
-            moduleData.addProperty("key", 0);
+            moduleData.addProperty("key", binds.has(module.id()) ? binds.get(module.id()).getAsInt() : 0);
 
             JsonObject placement = object(hud, module.id());
             float xRatio = number(placement, "x", module.hudXRatio());
@@ -97,6 +112,12 @@ final class LegacyConfigCodec {
             modules.add(module.id(), moduleData);
         }
         legacy.add("modules", modules);
+        // Older clients ignore this field. Preserve settings that their flat
+        // format cannot represent (GUI preferences and duplicate control names).
+        JsonObject extension = new JsonObject();
+        extension.add("global", object(snapshot, "global").deepCopy());
+        extension.add("values", object(snapshot, "values").deepCopy());
+        legacy.add("phaze26", extension);
 
         JsonObject global = object(snapshot, "global");
         int theme = (int)Math.round(number(global, "theme", 0));
@@ -124,8 +145,9 @@ final class LegacyConfigCodec {
                 return;
             }
         }
-        if (!source.has(setting.name())) return;
-        JsonElement element = source.get(setting.name());
+        String sourceName = source.has(setting.qualifiedName()) ? setting.qualifiedName() : setting.name();
+        if (!source.has(sourceName)) return;
+        JsonElement element = source.get(sourceName);
         switch (setting.kind()) {
             case BUTTON -> {
                 return;
@@ -198,7 +220,12 @@ final class LegacyConfigCodec {
                 }
                 target.add(setting.name(), group);
             }
-            default -> target.add(setting.name(), encodeValue(setting, value));
+            default -> {
+                target.add(setting.name(), encodeValue(setting, value));
+                if (!setting.qualifiedName().equals(setting.name())) {
+                    target.add(setting.qualifiedName(), encodeValue(setting, value));
+                }
+            }
         }
     }
 

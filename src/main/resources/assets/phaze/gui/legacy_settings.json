@@ -580,7 +580,7 @@
       "key": 0,
       "settings": {
         "Keybind": -1,
-        "Swap Type": "Sphere -\u003e Totem"
+        "Swap Type": "Sphere -> Totem"
       }
     },
     "fast_swap": {
@@ -906,12 +906,12 @@
       "enabled": false,
       "key": 0,
       "settings": {
-        "Enabled Abilities": "Trap,Jake\u0027s Lamp,Stun,Explosive Trap",
+        "Enabled Abilities": "Trap,Jake's Lamp,Stun,Explosive Trap",
         "Fill Opacity": 18.0,
         "Theme Color": true,
         "Color Preset": "Lunar Blue",
         "Trap Name": "трапка",
-        "Jake\u0027s Lamp Name": "светильник%%джейка",
+        "Jake's Lamp Name": "светильник%%джейка",
         "Stun Name": "стан",
         "Explosive Trap Name": "взрывная%%трапка"
       }
@@ -1055,13 +1055,13 @@
           "displayName": "minecraft:nether_star",
           "matchName": "стан|звезда визера"
         },
-        "Jack O\u0027Lantern": {
+        "Jack O'Lantern": {
           "active": true,
           "enabled": true,
           "highlightColor": 16757018,
           "itemId": "minecraft:jack_o_lantern",
           "displayName": "minecraft:jack_o_lantern",
-          "matchName": "светильник джека|jack o\u0027lantern"
+          "matchName": "светильник джека|jack o'lantern"
         },
         "Explosive Trapka": {
           "active": true,
@@ -1297,7 +1297,7 @@
         "Mode": "Tint",
         "Base Color": -996567,
         "Night Color": -15068621,
-      "Intensity": 0.5,
+        "Intensity": 0.5,
         "Sunrise/Sunset Boost": 1.0
       }
     },
@@ -1305,8 +1305,8 @@
       "enabled": true,
       "key": 0,
       "settings": {
-      "Distance": 96.0,
-      "Density": 0.5,
+        "Distance": 96.0,
+        "Density": 0.5,
         "Color Mode": "Custom",
         "Fog Color": -9534521,
         "Affect Sky Fog": true
@@ -1355,6 +1355,187 @@
         "Background Blur Radius": 0.0,
         "Show Title": true
       }
+    },
+    "tnt_countdown": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Show Text": true,
+        "Text Background": true,
+        "Time Format": "0.00s",
+        "Dynamic Color": true,
+        "Color": -52429,
+        "Scale": 1
+      }
+    },
+    "shiny_pots": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "All Potions": true,
+        "XP Bottles": true,
+        "Ominous Bottles": true
+      }
+    },
+    "kill_sounds": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Sound": "Laser",
+        "Volume": 85,
+        "Pitch": 1,
+        "Players Only": true
+      }
+    },
+    "low_health_warning": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Threshold (HP)": 6,
+        "Color": -637595375,
+        "Pulse Speed": 1,
+        "Heartbeat Sound": true,
+        "Sound Volume": 75
+      }
+    },
+    "chunk_borders": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Grid Size": 1,
+        "Grid Line Thickness": 1,
+        "Grid Color": -256,
+        "Grid": true,
+        "Inner Line Thickness": 1,
+        "Inner Chunk Corner Color": 16711680,
+        "Inner Corners": true,
+        "Outer Line Thickness": 5,
+        "Outer Chunk Corner Color": -65536,
+        "Outer Corners": true
+      }
+    },
+    "waypoints": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Chat Waypoints": true,
+        "Death Waypoint": true,
+        "Death Color": -52429,
+        "Max Distance": 10000
+      }
+    },
+    "glint_colorizer": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Mode": "Custom",
+        "Color": -16711732,
+        "Speed": 1
+      }
+    },
+    "oldanimations": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Sword Blocking": true,
+        "1.7 Swing": true,
+        "No Re-Equip": true,
+        "Swing Speed": 1,
+        "1.7 Bow": true,
+        "1.7 Rod": false,
+        "1.7 Sneak": false
+      }
+    },
+    "three_d_skins": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Voxel Depth": 0.65,
+        "Max Distance": 28,
+        "Show Others": true,
+        "3D Hat": true,
+        "3D Jacket": true,
+        "3D Sleeves": true,
+        "3D Pants": true
+      }
+    },
+    "wave_capes": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Gravity": 25,
+        "Height Drag": 6,
+        "Strafe Drag": 2,
+        "Wind Ripple": false
+      }
+    },
+    "pack_organizer": {
+      "enabled": true,
+      "key": 0,
+      "settings": {
+        "Search Bar": true,
+        "Pack Previews": true
+      }
+    },
+    "killstreak_hud": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Players Only": true,
+        "X Offset": 20,
+        "Y Offset": 120
+      },
+      "hud_x": 20.0,
+      "hud_y": 120.0,
+      "hud_x_ratio": 0.020833333333333332,
+      "hud_y_ratio": 0.2222222222222222,
+      "hud_scale": 1.0
+    },
+    "pack_display_hud": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Text Shadow": true,
+        "Background": true,
+        "Show Brackets": false,
+        "Background Preset": "Vanilla",
+        "Color Brightness": 100.0,
+        "Background Opacity": 50.0,
+        "Background Blur Radius": 0.0,
+        "Corner Rounding": 4,
+        "Показывать иконку пака": true,
+        "Показывать описание": true,
+        "Игнорировать серверный пак": false,
+        "Порядок паков": "Последний"
+      },
+      "hud_x": 20.0,
+      "hud_y": 140.0,
+      "hud_x_ratio": 0.020833333333333332,
+      "hud_y_ratio": 0.25925925925925924,
+      "hud_scale": 1.0
+    },
+    "bossbar_tweaker": {
+      "enabled": false,
+      "key": 0,
+      "settings": {
+        "Render Health": true,
+        "Render Text": false,
+        "Mode": "Custom",
+        "Fill Color": 16755285,
+        "Rainbow Speed": 0.5
+      },
+      "hud_x": 0.0,
+      "hud_y": 0.0,
+      "hud_x_ratio": 0.0,
+      "hud_y_ratio": 0.0,
+      "hud_scale": 1.0
     }
   },
   "theme": "Lunar Blue",

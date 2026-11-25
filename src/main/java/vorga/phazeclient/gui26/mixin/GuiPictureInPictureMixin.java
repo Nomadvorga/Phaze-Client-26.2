@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import vorga.phazeclient.gui26.cosmetics.CosmeticThumbnails;
+import vorga.phazeclient.gui26.hud.PaperDollRenderer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +26,7 @@ abstract class GuiPictureInPictureMixin {
             List<PictureInPictureRenderer<?>> renderers) {
         List<PictureInPictureRenderer<?>> extended = new ArrayList<>(renderers);
         extended.add(CosmeticThumbnails.createRenderer());
+        extended.add(new PaperDollRenderer());
         return extended;
     }
 }
