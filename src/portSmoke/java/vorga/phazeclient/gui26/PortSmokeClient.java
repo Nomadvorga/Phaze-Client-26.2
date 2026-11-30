@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldOpenFlows;
@@ -18,6 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import vorga.phazeclient.gui26.cosmetics.CapePhysicsSimulation;
 import vorga.phazeclient.gui26.cosmetics.ThreeDSkinsVoxelizer;
+import vorga.phazeclient.gui26.mainmenu.PhazeMainMenuScreen;
 
 import java.lang.reflect.Field;
 import java.nio.file.Files;
@@ -44,7 +46,13 @@ public final class PortSmokeClient implements ClientModInitializer {
         try {
             if (++tick > 6000) throw new AssertionError("Smoke test timed out at stage " + stage);
             if (stage == 0) {
-                if (!(client.gui.screen() instanceof TitleScreen)) return;
+                // A fresh run directory opens the 26.2 accessibility onboarding first; skip it so the title screen is reached.
+                if (client.gui.screen() instanceof AccessibilityOnboardingScreen) {
+                    client.gui.setScreen(new TitleScreen());
+                    return;
+                }
+                // With the custom main menu enabled, Phaze replaces the vanilla title screen on the next tick.
+                if (!(client.gui.screen() instanceof TitleScreen || client.gui.screen() instanceof PhazeMainMenuScreen)) return;
                 original = PhazeRuntime.snapshot();
                 checkCatalogAndConfig();
                 checkGeometry();

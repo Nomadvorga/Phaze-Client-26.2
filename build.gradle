@@ -50,6 +50,9 @@ sourceSets {
             setSrcDirs(['src/main/java'])
             include 'vorga/phazeclient/gui26/**'
             include 'vorga/phazeclient/base/util/Lang.java'
+            // References MessengerService, MessengerPrefs and AnarchyDetector, which
+            // are not in the tree, and nothing uses it. Excluded until those exist.
+            exclude 'vorga/phazeclient/gui26/messenger/ChatWorld.java'
         }
         resources {
             setSrcDirs(['src/main/resources'])

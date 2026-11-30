@@ -58,7 +58,7 @@ public final class ThreeDSkinsRenderer {
         // this player's pose instead of retaining the shared mutable model.
         model.setupAnim(state);
         boolean slim = state.skin.model() == PlayerModelType.SLIM;
-        VertexConsumer out = buffers.getBuffer(RenderTypes.entityCutoutNoCull(state.skin.body().texturePath()));
+        VertexConsumer out = buffers.getBuffer(RenderTypes.entityCutout(state.skin.body().texturePath(), false));
         if (enabled("3D Hat") && state.showHat) render(model.head, skin.hat, pose, out, state.lightCoords);
         if (enabled("3D Jacket") && state.showJacket) render(model.body, skin.jacket, pose, out, state.lightCoords);
         if (enabled("3D Sleeves")) {
