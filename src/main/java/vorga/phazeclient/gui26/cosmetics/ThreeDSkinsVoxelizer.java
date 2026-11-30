@@ -89,7 +89,7 @@ public final class ThreeDSkinsVoxelizer {
             if (client == null || !client.isSameThread()) return null;
             if (client != null && client.getTextureManager() != null) {
                 var tex = client.getTextureManager().getTexture(skinId);
-                if (tex instanceof com.mojang.blaze3d.platform.NativeImageBackedTexture nibt && nibt.getPixels() != null) {
+                if (tex instanceof net.minecraft.client.renderer.texture.DynamicTexture nibt && nibt.getPixels() != null) {
                     bake(skinId, nibt.getPixels());
                     source = SOURCES.get(skinId);
                     if (source != null) return bakeSource(source);

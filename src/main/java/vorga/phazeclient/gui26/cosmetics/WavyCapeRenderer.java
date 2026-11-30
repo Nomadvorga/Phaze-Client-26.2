@@ -136,7 +136,7 @@ public final class WavyCapeRenderer {
             matrices.popPose();
         }
 
-        VertexConsumer consumer = vertexConsumers.getBuffer(RenderTypes.entityCutoutNoCull(texture));
+        VertexConsumer consumer = vertexConsumers.getBuffer(RenderTypes.entityCutout(texture, false));
         drawSmoothMesh(consumer, light, CAPE_DEPTH);
     }
 
