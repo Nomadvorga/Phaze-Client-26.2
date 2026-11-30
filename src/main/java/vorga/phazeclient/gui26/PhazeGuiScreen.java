@@ -1264,7 +1264,11 @@ public final class PhazeGuiScreen extends Screen {
         if (id.isBlank()) return ItemStack.EMPTY;
         Identifier parsed = Identifier.tryParse(id);
         if (parsed == null) return ItemStack.EMPTY;
-        return BuiltInRegistries.ITEM.getOptional(parsed).map(ItemStack::new).orElse(ItemStack.EMPTY);
+        // Item components are bound only after game data loads; the menu can render on the title screen before that.
+        return BuiltInRegistries.ITEM.getOptional(parsed)
+                .filter(item -> item.builtInRegistryHolder().areComponentsBound())
+                .map(ItemStack::new)
+                .orElse(ItemStack.EMPTY);
     }
 
     private Object catalogChildValue(SettingInfo parent, String childName, Object fallback) {
